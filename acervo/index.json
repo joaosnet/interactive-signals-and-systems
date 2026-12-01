@@ -2,6 +2,13 @@
   "gerado": "scripts/acervo-sync.mjs",
   "notas": [
     {
+      "path": "convolucao/conv-tpl-convolucao.md",
+      "id": "conv-tpl-convolucao",
+      "modulo": "convolucao",
+      "tipo": "template",
+      "status": "a-revisar"
+    },
+    {
       "path": "convolucao/sim-conv-ex1.md",
       "id": "sim-conv-ex1",
       "modulo": "convolucao",
@@ -254,6 +261,13 @@
       "status": "revisado"
     },
     {
+      "path": "fourier/fs-tpl-serie-fourier.md",
+      "id": "fs-tpl-serie-fourier",
+      "modulo": "fourier",
+      "tipo": "template",
+      "status": "a-revisar"
+    },
+    {
       "path": "fourier/sim-fourier-full-wave.md",
       "id": "sim-fourier-full-wave",
       "modulo": "fourier",
@@ -364,6 +378,27 @@
       "modulo": "laplace",
       "tipo": "exemplo",
       "status": "revisado"
+    },
+    {
+      "path": "sistemas/sis-tpl-invariancia.md",
+      "id": "sis-tpl-invariancia",
+      "modulo": "sistemas",
+      "tipo": "template",
+      "status": "a-revisar"
+    },
+    {
+      "path": "sistemas/sis-tpl-linearidade.md",
+      "id": "sis-tpl-linearidade",
+      "modulo": "sistemas",
+      "tipo": "template",
+      "status": "a-revisar"
+    },
+    {
+      "path": "sistemas/sis-tpl-memoria-causal-bibo.md",
+      "id": "sis-tpl-memoria-causal-bibo",
+      "modulo": "sistemas",
+      "tipo": "template",
+      "status": "a-revisar"
     },
     {
       "path": "z/sim-z-anticausal.md",
