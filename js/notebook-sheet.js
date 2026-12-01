@@ -112,18 +112,27 @@ async function writePage(snapshot, withPen = true) {
     math.dataset.latex = line.latex;
     renderMath(math, line.latex, false);
     const ink = el('div', { class: 'sheet-ink sheet-formula' }, [math]);
-    const row = el('div', { class: `sheet-row sheet-line${animate ? ' is-pending' : ''}` }, [
-      el('div', { class: 'sheet-ink sheet-label', text: line.label }),
-      ink
-    ]);
+    const parts = [el('div', { class: 'sheet-ink sheet-label', text: line.label })];
+    if (line.latex) parts.push(ink);
+    // Comentário opcional em texto: explica a manipulação feita na linha
+    if (line.note) parts.push(el('div', { class: 'sheet-ink sheet-note', text: line.note }));
+    const row = el('div', { class: `sheet-row sheet-line${animate ? ' is-pending' : ''}` }, parts);
     page.append(row);
     snapToRule(row);
-    return { row, ink, math };
+    return { row, ink, math, hasFormula: Boolean(line.latex) };
   });
   if (!animate) return;
 
-  for (const { row, ink, math } of rows) {
+  for (const { row, ink, math, hasFormula } of rows) {
     if (token !== writeToken) return;
+    if (!hasFormula) {
+      // Linha só de texto: aparece inteira, com uma pausa curta de leitura
+      row.classList.remove('is-pending');
+      row.classList.add('is-written');
+      row.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      await wait(260);
+      continue;
+    }
     row.classList.remove('is-pending');
     row.classList.add('is-writing');
     const width = Math.max(60, math.offsetWidth);
@@ -155,6 +164,8 @@ function refreshPage(snapshot) {
     if (!label || !math) return;
     // O título também carrega valores (σ, n, τ): acompanha o slider sem reescrever a folha
     if (label.textContent !== line.label) label.textContent = line.label;
+    const note = rows[i]?.querySelector('.sheet-note');
+    if (note && note.textContent !== (line.note || '')) note.textContent = line.note || '';
     if (math.dataset.latex === line.latex) return;
     math.dataset.latex = line.latex;
     renderMath(math, line.latex, false);

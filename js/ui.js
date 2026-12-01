@@ -21,6 +21,7 @@ import { listModules, getModule, activeModule } from './modules/index.js';
 import { recomputeCTFT } from './modules/ctft.js';
 import { syncInputsWithPreset, setActiveMathField, updateHUDTitle, updateParametricHUDPreview, closeSignalHUD } from './ui/hud.js';
 import { tx } from './lang.js';
+import { renderLayersPopover } from './ui/layers-panel.js';
 
 export * from './ui/preferences.js';
 export * from './ui/language.js';
@@ -28,6 +29,7 @@ export * from './ui/gallery.js';
 export * from './ui/hud.js';
 export * from './ui/widgets.js';
 export * from './ui/events.js';
+export * from './ui/layers-panel.js';
 
 
 // state.t é o tempo t na convolução e na série de Fourier e a frequência ω na CTFT.
@@ -82,6 +84,7 @@ export function renderModuleSwitcher() {
 }
 
 export function syncModuleSwitcher() {
+  renderLayersPopover();
   document.querySelectorAll('#module-switcher [data-module]').forEach((btn) => {
     const isActive = btn.dataset.module === state.activeModule;
     btn.classList.toggle('active', isActive);

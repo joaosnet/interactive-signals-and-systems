@@ -9,6 +9,7 @@
 // Módulo totalmente plugável: cena, caderno e galeria vivem aqui.
 // ============================================================================
 
+import { layerOn } from '../layers.js';
 import { state } from '../state.js';
 import { renderMath } from '../math-engine.js';
 import {
@@ -113,7 +114,7 @@ function renderScene(scene, dt) {
   const radius = (N > 32 ? 2.2 : N > 16 ? 2.8 : 3.6) * strokeScale;
 
   // 1. Piso: uma linha por índice (até N = 32) e a marca de Nyquist em k = N/2
-  if (state.layers.grid && N <= 32 && step !== 4) {
+  if (layerOn('grid') && N <= 32 && step !== 4) {
     for (let i = 0; i < N; i++) {
       scene.line({ x: xOf(i), y: 0, z: Z_T }, { x: xOf(i), y: 0, z: zS }, pal.gridSub, 0.7);
     }

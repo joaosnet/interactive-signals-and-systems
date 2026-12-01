@@ -10,6 +10,7 @@
 // Módulo totalmente plugável: cena, caderno e galeria vivem aqui.
 // ============================================================================
 
+import { layerOn } from '../layers.js';
 import { state } from '../state.js';
 import { renderMath } from '../math-engine.js';
 import { Z_PRESETS, calculateZData } from '../z-engine.js';
@@ -174,7 +175,7 @@ function renderScene(scene, dt) {
   const cutColor = cutOk ? pal.conv : pal.x2;
 
   // 1. Parede do fundo: domínio do tempo discreto
-  if (state.layers.grid) {
+  if (layerOn('grid')) {
     scene.polygon([
       { x: -WALL_HALF - 0.3, y: AMP_MIN, z: Z_WALL }, { x: WALL_HALF + 0.3, y: AMP_MIN, z: Z_WALL },
       { x: WALL_HALF + 0.3, y: AMP_MAX, z: Z_WALL }, { x: -WALL_HALF - 0.3, y: AMP_MAX, z: Z_WALL }
@@ -218,7 +219,7 @@ function renderScene(scene, dt) {
     scene.polyline(circlePts(edge), pal.conv, 1.6 * strokeScale, [5, 4]);
   });
 
-  if (state.layers.grid) {
+  if (layerOn('grid')) {
     for (let r = 0.5; r <= R_MAX + 1e-9; r += 0.5) {
       if (Math.abs(r - 1) < 1e-9) continue;
       scene.polyline(circlePts(r), pal.gridSub, 0.8);

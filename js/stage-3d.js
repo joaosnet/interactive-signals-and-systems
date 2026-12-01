@@ -2,6 +2,7 @@
 // STAGE-3D.JS — Motor Gráfico 3D/2D Unificado de Alta Precisão (Canvas 2D + Three.js)
 // ============================================================================
 
+import { layerOn, strokeScaleFor } from './layers.js';
 import { state } from './state.js';
 import { reconstructionCurve } from './ctft-extras.js';
 import { renderMath, compileSignalExpr, detectSupportAndRegions, makeConvolver } from './math-engine.js';
@@ -475,7 +476,7 @@ export function renderConvolutionScene3D(dt = 0.016) {
   const WALL_TAU = 6.0;
   const SAMPLES = 220;
   const dTau = (TAU_MAX - TAU_MIN) / SAMPLES;
-  const strokeScale = state.layers.thickStroke || state.theme === 'projector' ? 1.55 : 1.0;
+  const strokeScale = strokeScaleFor();
 
   const maxTauStep1 = state.step === 1 ? state.tauSweep : TAU_MAX;
   const effectiveT = state.step >= 3 ? state.t : 0;
@@ -488,7 +489,7 @@ export function renderConvolutionScene3D(dt = 0.016) {
   const hudPulse = isFocusActive ? (1.0 + 0.22 * Math.sin(performance.now() * 0.007)) : 1.0;
 
   // 1. Paredes 3D e Grade
-  if (state.layers.grid) {
+  if (layerOn('grid')) {
     if (isFocusActive) ctx3d.globalAlpha = 0.35;
     // Parede Traseira
     draw3DPolygon(
@@ -539,7 +540,7 @@ export function renderConvolutionScene3D(dt = 0.016) {
   }
 
   // 2. Cascata 3D de Fatias Históricas
-  if (state.step >= 3 && state.layers.waterfall) {
+  if (state.step >= 3 && layerOn('waterfall')) {
     if (isFocusActive) ctx3d.globalAlpha = 0.22;
     const numSlices = 14;
     const sliceStep = (T_MAX - T_MIN) / numSlices;
@@ -766,7 +767,7 @@ export function renderFourierScene3D(dt = 0.016) {
 
   const T0 = calc.T0;
   const tNow = state.t;
-  const strokeScale = state.layers.thickStroke || state.theme === 'projector' ? 1.55 : 1.0;
+  const strokeScale = strokeScaleFor();
   const cycles = state.waterfallCycles || 2;
 
   const T_MIN = -T0 * (cycles * 0.5);
@@ -780,7 +781,7 @@ export function renderFourierScene3D(dt = 0.016) {
   const hudPulse = isFocusActive ? (1.0 + 0.22 * Math.sin(performance.now() * 0.007)) : 1.0;
 
   // 1. Parede Traseira e Piso da Caixa 3D
-  if (state.layers.grid) {
+  if (layerOn('grid')) {
     if (isFocusActive) ctx3d.globalAlpha = 0.35;
     draw3DPolygon(
       [
@@ -795,7 +796,7 @@ export function renderFourierScene3D(dt = 0.016) {
     );
 
     // Parede Lateral Direita (Espectro Discreto)
-    if (state.layers.spectrumWall) {
+    if (layerOn('spectrumWall')) {
       draw3DPolygon(
         [
           { x: T_MAX, y: 0, z: 0 },
@@ -857,7 +858,7 @@ export function renderFourierScene3D(dt = 0.016) {
     harmCrossPoints.push({ x: tNow, y: yInst, z: zPos, color: harmColor, isHighlighted });
 
     // 5. Hastes do Espectro Discreto na Parede Lateral x = T_MAX (Colapso Espectral 3D -> 2D)
-    if (state.layers.spectrumWall) {
+    if (layerOn('spectrumWall')) {
       const stemHeight = (state.fourierForm === 'exp' ? hItem.dnMagnitude : hItem.cn) * morphW;
       const stemTop = { x: T_MAX, y: stemHeight, z: zPos };
       const stemColor = isHighlighted ? '#f59e0b' : pal.conv;
@@ -877,7 +878,7 @@ export function renderFourierScene3D(dt = 0.016) {
   });
 
   // Haste DC a0 na parede lateral
-  if (state.layers.spectrumWall) {
+  if (layerOn('spectrumWall')) {
     const dcHeight = Math.abs(calc.a0);
     draw3DLine({ x: T_MAX, y: 0, z: 0 }, { x: T_MAX, y: dcHeight, z: 0 }, pal.conv, 2.4 * strokeScale);
     const dcDot = projectPoint3D(T_MAX, dcHeight, 0);
@@ -1047,7 +1048,7 @@ function updateFloatingLabels(sig, effectiveT, yNow, WALL_X) {
     }
   }
 
-  if (!state.layers.labels) {
+  if (!layerOn('labels')) {
     hideAllFloatingLabels();
     return;
   }
@@ -1110,7 +1111,7 @@ function updateFloatingLabelsFourier(calc, tNow, Z_MAX) {
     }
   }
 
-  if (!state.layers.labels) {
+  if (!layerOn('labels')) {
     hideAllFloatingLabels();
     return;
   }
@@ -1131,7 +1132,7 @@ function updateFloatingLabelsFourier(calc, tNow, Z_MAX) {
     { id: 'lbl-z', x: -2.5, y: 1.45, z: 0, visible: true },
     { id: 'lbl-x1', x: 0.5, y: calc.fPeriodic(0.5) + 0.25, z: 0, visible: true },
     { id: 'lbl-x2', x: tNow, y: calc.reconstruct(tNow) + 0.28, z: 0.1, visible: true },
-    { id: 'lbl-conv', x: T_MAX, y: 1.15, z: Z_MAX * 0.4, visible: Boolean(state.layers.spectrumWall) },
+    { id: 'lbl-conv', x: T_MAX, y: 1.15, z: Z_MAX * 0.4, visible: layerOn('spectrumWall') },
     { id: 'lbl-b1', x: 0, y: 0, z: 0, visible: false },
     { id: 'lbl-b2', x: 0, y: 0, z: 0, visible: false }
   ]);
@@ -1162,7 +1163,7 @@ export function renderCTFTScene3D(dt = 0.016) {
   ctx3d.fillStyle = pal.bgCss;
   ctx3d.fillRect(0, 0, w, h);
 
-  const strokeScale = state.layers.thickStroke || state.theme === 'projector' ? 1.55 : 1.0;
+  const strokeScale = strokeScaleFor();
   const isFocusActive = Boolean(state.focusHUDActive);
   const hudPulse = isFocusActive ? (1.0 + 0.22 * Math.sin(performance.now() * 0.007)) : 1.0;
 
@@ -1171,10 +1172,10 @@ export function renderCTFTScene3D(dt = 0.016) {
   const AMP_MIN = -1.2;
   const AMP_MAX = 2.4;
   const Z_MAX = 5.0;
-  const showPhaseCurve = state.layers.phaseSpectrum !== false && (state.step === 2 || state.step === 3);
+  const showPhaseCurve = layerOn('phaseSpectrum') && (state.step === 2 || state.step === 3);
 
   // 1. Parede Traseira e Piso da Caixa 3D
-  if (state.layers.grid) {
+  if (layerOn('grid')) {
     if (isFocusActive) ctx3d.globalAlpha = 0.35;
     draw3DPolygon(
       [
@@ -1317,7 +1318,7 @@ export function renderCTFTScene3D(dt = 0.016) {
   }
 
   // 4. Ponte de Khutoryansky (Raias Discretas de Fourier T0 * Dn)
-  if (state.layers.spectrumWall && calc.bridgeHarmonics) {
+  if (layerOn('spectrumWall') && calc.bridgeHarmonics) {
     calc.bridgeHarmonics.forEach((bh) => {
       if (Math.abs(bh.wn) > W_SPAN) return;
       const xCoord = (bh.wn / W_SPAN) * T_MAX;
@@ -1371,7 +1372,7 @@ function updateFloatingLabelsCTFT(calc, Z_MAX, showPhaseCurve = false) {
     }
   }
 
-  if (!state.layers.labels) {
+  if (!layerOn('labels')) {
     hideAllFloatingLabels();
     return;
   }
@@ -1393,7 +1394,7 @@ function updateFloatingLabelsCTFT(calc, Z_MAX, showPhaseCurve = false) {
     { id: 'lbl-z', x: -2.5, y: 1.45, z: 0, visible: true },
     { id: 'lbl-x1', x: 0.0, y: 1.15, z: 0, visible: true },
     { id: 'lbl-x2', x: 0.0, y: calc.fnMag(0) + 0.25, z: Z_MAX, visible: true },
-    { id: 'lbl-conv', x: 2.5, y: 0.8, z: Z_MAX, visible: Boolean(state.layers.spectrumWall) },
+    { id: 'lbl-conv', x: 2.5, y: 0.8, z: Z_MAX, visible: layerOn('spectrumWall') },
     { id: 'lbl-b1', x: -3.2, y: 0.72, z: Z_MAX - 0.75, visible: showPhaseCurve },
     { id: 'lbl-b2', x: 2.6, y: 1.0, z: 0, visible: calc.mode === 'inverse' }
   ]);
@@ -1591,7 +1592,7 @@ export const scene = {
     ctx3d.scale(dpr, dpr);
     ctx3d.fillStyle = pal.bgCss;
     ctx3d.fillRect(0, 0, w, h);
-    const strokeScale = state.layers.thickStroke || state.theme === 'projector' ? 1.55 : 1.0;
+    const strokeScale = strokeScaleFor();
     return { w, h, pal, strokeScale };
   },
 
@@ -1657,7 +1658,7 @@ export const scene = {
   },
 
   labels(items) {
-    if (!state.layers.labels) {
+    if (!layerOn('labels')) {
       hideAllFloatingLabels();
       return;
     }

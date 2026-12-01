@@ -10,6 +10,7 @@
 // Módulo totalmente plugável: cena, caderno e galeria vivem aqui.
 // ============================================================================
 
+import { layerOn } from '../layers.js';
 import { state } from '../state.js';
 import { renderMath } from '../math-engine.js';
 import { DTFT_PRESETS, calculateDTFTData } from '../dtft-engine.js';
@@ -173,7 +174,7 @@ function renderScene(scene, dt) {
   const mScale = d.isImpulsive ? IMPULSE_H / (N + 0.5) : AMP_M / Math.max(d.peakMag, 1e-9);
 
   // 1. Piso
-  if (state.layers.grid) {
+  if (layerOn('grid')) {
     for (let n = -N_VIEW; n <= N_VIEW; n += 2) {
       scene.line({ x: xOfN(n), y: 0, z: Z_T - 0.35 }, { x: xOfN(n), y: 0, z: Z_T + 0.35 }, pal.gridSub, 0.8);
     }

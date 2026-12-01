@@ -22,15 +22,23 @@
 //   onEnter()     recalcula os dados do módulo ao entrar nele
 //   onStepEnter(step, restartAnim)  efeitos colaterais ao trocar de passo
 //   tick(spd, ctx)  avança a animação um frame; ctx = { setStep }
+//   layers        (opcional) camadas visuais próprias do módulo, ligadas no botão
+//                 "Camadas": [{ id, default, label: { pt, en, es }, hint? }].
+//                 A cena consulta layerOn(id). Ver js/layers.js.
+//   names         { pt, en, es } → { full, short } nome completo e sigla do módulo
+//
+// O contrato completo, com as camadas da aplicação, está em docs/ARQUITETURA.md.
 // ============================================================================
 
 import { state } from '../state.js';
+import { registerLayers } from '../layers.js';
 
 const modules = new Map();
 
 export function registerModule(def) {
   if (!def || !def.id) throw new Error('Módulo sem id');
   if (modules.has(def.id)) throw new Error(`Módulo duplicado: ${def.id}`);
+  registerLayers(def.id, def.layers || []);
   modules.set(def.id, def);
   return def;
 }

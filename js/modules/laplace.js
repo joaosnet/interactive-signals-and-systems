@@ -9,6 +9,7 @@
 // Módulo totalmente plugável: cena, caderno e galeria vivem aqui.
 // ============================================================================
 
+import { layerOn } from '../layers.js';
 import { state } from '../state.js';
 import { renderMath } from '../math-engine.js';
 import { LAPLACE_PRESETS, calculateLaplaceData } from '../laplace-engine.js';
@@ -156,7 +157,7 @@ function renderScene(scene, dt) {
   const cutColor = cutOk ? pal.conv : pal.x2;
 
   // 1. Parede do fundo: domínio do tempo
-  if (state.layers.grid) {
+  if (layerOn('grid')) {
     scene.polygon([
       { x: -S_MAX, y: -1.4, z: Z_WALL }, { x: S_MAX, y: -1.4, z: Z_WALL },
       { x: S_MAX, y: AMP_CLAMP, z: Z_WALL }, { x: -S_MAX, y: AMP_CLAMP, z: Z_WALL }
@@ -200,7 +201,7 @@ function renderScene(scene, dt) {
     scene.line({ x: edge, y: 0, z: 0 }, { x: edge, y: 0, z: 2 * Z_MID }, pal.conv, 1.6 * strokeScale, [5, 4]);
   });
 
-  if (state.layers.grid) {
+  if (layerOn('grid')) {
     for (let s = -S_MAX; s <= S_MAX + 1e-9; s += 1) {
       scene.line({ x: s, y: 0, z: 0 }, { x: s, y: 0, z: 2 * Z_MID }, pal.gridSub, 0.8);
     }

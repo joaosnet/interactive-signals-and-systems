@@ -10,6 +10,7 @@
 // Módulo totalmente plugável: cena, caderno e galeria vivem aqui.
 // ============================================================================
 
+import { layerOn } from '../layers.js';
 import { state } from '../state.js';
 import { renderMath } from '../math-engine.js';
 import { DCONV_PRESETS, calculateDConvData, seqAt } from '../dconv-engine.js';
@@ -75,7 +76,7 @@ function renderScene(scene, dt) {
   const zFront = lanes[lanes.length - 1];
 
   // 1. Piso: uma linha por inteiro k, atravessando os trilhos
-  if (state.layers.grid) {
+  if (layerOn('grid')) {
     for (let k = d.kMin; k <= d.kMax; k++) {
       scene.line({ x: xOfK(k), y: 0, z: Z_X }, { x: xOfK(k), y: 0, z: zFront }, k === 0 ? pal.gridMain : pal.gridSub, k === 0 ? 1.2 : 0.8);
     }
