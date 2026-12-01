@@ -189,7 +189,9 @@ export function buildLaplaceCustom(custom) {
       gain: c.gain,
       roc,
       latexTime,
-      latexX: rationalLatex(c, 's')
+      latexX: rationalLatex(c, 's'),
+      // Frações parciais X(s) = Σ r_k/(s - p_k), com o lado de cada polo (para o caderno)
+      residues: terms.map(({ p, r, causal }) => ({ p: { ...p }, r: { ...r }, causal }))
     }
   };
 }
@@ -213,6 +215,29 @@ export function zRocOptions(storedPoles) {
 }
 
 const Z_CONTOUR_POINTS = 2048;
+
+/**
+ * Frações parciais de X(z)/z, a forma usual para inverter a Transformada Z:
+ *   X(z) = c0 + Σ c_k · z/(z - p_k),   c0 = X(0),
+ *   c_k = K·Π(p_k - z_i) / (p_k · Π_{j≠k}(p_k - p_j))   (resíduo de X(z)/z em p_k).
+ * Vale com polos distintos, nenhum na origem, e nº de zeros ≤ nº de polos (X(z)/z
+ * estritamente própria). Fora disso devolve null.
+ * @param poles, zeros listas completas (com os conjugados)
+ * @returns { c0: {re, im}, terms: [{ p, c }] } | null
+ */
+export function zPartialFractions(poles, zeros, gain) {
+  if (!poles.length || zeros.length > poles.length) return null;
+  if (poles.some((p) => Math.hypot(p.re, p.im) < EPS) || hasRepeated(poles)) return null;
+  const c0 = evalRational(poles, zeros, gain, { re: 0, im: 0 });
+  const terms = poles.map((p, k) => {
+    let num = { re: gain, im: 0 };
+    zeros.forEach((z) => { num = cmul(num, csub(p, z)); });
+    let den = { ...p };
+    poles.forEach((q, j) => { if (j !== k) den = cmul(den, csub(p, q)); });
+    return { p: { ...p }, c: cdiv(num, den) };
+  });
+  return { c0, terms };
+}
 
 /**
  * @returns { ok: true, built } no formato de Z_PRESETS[k].build(), ou { ok: false, error }
@@ -262,6 +287,12 @@ export function buildZCustom(custom) {
   }
   const latexTime = `\\{${from < 0 ? '\\ldots,\\,' : ''}${shown.join(',\\,')},\\,\\ldots\\}`;
 
+  // Frações parciais (quando se aplicam): polo dentro do anel interno → termo causal
+  const pf = zPartialFractions(poles, zeros, c.gain);
+  const residues = pf
+    ? { c0: pf.c0, terms: pf.terms.map((t) => ({ ...t, causal: Math.hypot(t.p.re, t.p.im) <= lo + 2e-3 })) }
+    : null;
+
   return {
     ok: true,
     rocIndex,
@@ -274,7 +305,8 @@ export function buildZCustom(custom) {
       gain: c.gain,
       roc,
       latexTime,
-      latexX: rationalLatex(c, 'z')
+      latexX: rationalLatex(c, 'z'),
+      residues
     }
   };
 }

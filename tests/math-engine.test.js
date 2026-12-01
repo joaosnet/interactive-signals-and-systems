@@ -268,3 +268,10 @@ test('CTFT: Parseval com cauda (<0.2% em todo o slider de a), truncamento sinali
   assert.ok(!bridge.latexTime.includes('sum'), 'x(t) da ponte deve ser o pulso-base');
   assert.ok(bridge.latexPeriodic.includes('sum'));
 });
+
+test('detectSupportAndRegions: borda direita de u(t)-u(t-1) fica em 1 (sem erro acumulado da varredura)', () => {
+  const fn = compileSignalExpr('u(t)-u(t-1)');
+  const det = detectSupportAndRegions(fn, fn, 'u(t)-u(t-1)', 'u(t)-u(t-1)');
+  assert.deepEqual(det.supportX, [0, 1]);
+  assert.deepEqual(det.supportH, [0, 1]);
+});

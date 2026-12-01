@@ -161,30 +161,8 @@
             <!-- Popover Nativo de Camadas 3D -->
             <div id="layers-popover" popover="auto" class="layers-popover hidden ui-surface backdrop-blur-xl border rounded-xl p-2.5 shadow-xl z-50 flex flex-col gap-2 text-xs">
               <div id="lbl-layers-title" class="text-[10px] font-bold uppercase tracking-wider text-mut pb-1 border-b border-[var(--border-subtle)]">Camadas 3D</div>
-              <label class="flex items-center gap-2 cursor-pointer">
-                <input type="checkbox" id="layer-cb-waterfall" class="rounded accent-[var(--c-conv)]">
-                <span id="lbl-layer-waterfall" class="text-xs">Cascata 3D</span>
-              </label>
-              <label class="flex items-center gap-2 cursor-pointer">
-                <input type="checkbox" id="layer-cb-spectrumWall" class="rounded accent-[var(--c-conv)]">
-                <span id="lbl-layer-spectrum" class="text-xs">Parede de Espectro |Cₙ| / |Dₙ|</span>
-              </label>
-              <label class="flex items-center gap-2 cursor-pointer">
-                <input type="checkbox" id="layer-cb-phaseSpectrum" class="rounded accent-[var(--c-conv)]">
-                <span id="lbl-layer-phase" class="text-xs">Espectro de Fase ∠X(ω)</span>
-              </label>
-              <label class="flex items-center gap-2 cursor-pointer">
-                <input type="checkbox" id="layer-cb-labels" class="rounded accent-[var(--c-conv)]">
-                <span id="lbl-layer-labels" class="text-xs">Rótulos Matemáticos Flutuantes</span>
-              </label>
-              <label class="flex items-center gap-2 cursor-pointer">
-                <input type="checkbox" id="layer-cb-grid" class="rounded accent-[var(--c-conv)]">
-                <span id="lbl-layer-grid" class="text-xs">Grade e Paredes da Caixa 3D</span>
-              </label>
-              <label class="flex items-center gap-2 cursor-pointer">
-                <input type="checkbox" id="layer-cb-thickStroke" class="rounded accent-[var(--c-conv)]">
-                <span id="lbl-layer-thick" class="text-xs">Traço Forte 2x para Projetor</span>
-              </label>
+              <!-- Preenchido por renderLayersPopover() (js/ui/layers-panel.js) a partir das camadas declaradas -->
+              <div id="layers-list" class="flex flex-col gap-2"></div>
             </div>
           </div>
 
@@ -347,7 +325,7 @@
               </button>
               <button type="button" class="hud-shape-pill p-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] flex flex-col items-center justify-center gap-0.5 text-center transition-all" data-shape="pulse">
                 <span class="font-bold text-[11px] text-primary">[t₁,t₂]</span>
-                <span class="text-[9px] text-mut hud-shape-name" id="hud-lbl-shape-pulse">Chave</span>
+                <span class="text-[9px] text-mut hud-shape-name" id="hud-lbl-shape-pulse">Pulso entre t₁ e t₂</span>
               </button>
               <button type="button" class="hud-shape-pill p-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] flex flex-col items-center justify-center gap-0.5 text-center transition-all" data-shape="u">
                 <span class="font-bold text-[11px] text-primary">u(t)</span>
@@ -355,7 +333,7 @@
               </button>
               <button type="button" class="hud-shape-pill p-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] flex flex-col items-center justify-center gap-0.5 text-center transition-all" data-shape="exp">
                 <span class="font-bold text-[11px] text-primary">e^(−αt)</span>
-                <span class="text-[9px] text-mut hud-shape-name" id="hud-lbl-shape-exp">Exp.</span>
+                <span class="text-[9px] text-mut hud-shape-name" id="hud-lbl-shape-exp">Exponencial</span>
               </button>
               <button type="button" class="hud-shape-pill p-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] flex flex-col items-center justify-center gap-0.5 text-center transition-all" data-shape="ramp">
                 <span class="font-bold text-[11px] text-primary">r(t)</span>
@@ -537,25 +515,25 @@
         </nav>
       </header>
 
-      <!-- 2. Barra Fixa: Passos 1 a 4 + Controles de Animação e Deslocamento t -->
-      <section class="p-2.5 border-b border-[var(--border-subtle)] flex flex-col gap-2 flex-shrink-0 bg-[var(--bg-panel)]">
+      <!-- 2. Controles: Passos 1 a 4 + Animação e slider (fixa no topo só em telas altas) -->
+      <section id="panel-controls" class="p-2.5 border-b border-[var(--border-subtle)] flex flex-col gap-2 flex-shrink-0 bg-[var(--bg-panel)]">
         <!-- 4 Passos -->
         <div class="grid grid-cols-4 gap-1">
           <button type="button" id="step-btn-1" data-step="1" class="step-card rounded-lg px-1.5 py-1 text-left">
             <div id="step-tag-1" class="text-[9px] uppercase font-bold tracking-wider opacity-75">1º Passo</div>
-            <div id="step-lbl-1" class="text-[11px] font-semibold truncate">t → τ</div>
+            <div id="step-lbl-1" class="step-lbl text-[11px] font-semibold">t → τ</div>
           </button>
           <button type="button" id="step-btn-2" data-step="2" class="step-card rounded-lg px-1.5 py-1 text-left">
             <div id="step-tag-2" class="text-[9px] uppercase font-bold tracking-wider opacity-75">2º Passo</div>
-            <div id="step-lbl-2" class="text-[11px] font-semibold truncate">Reflexão</div>
+            <div id="step-lbl-2" class="step-lbl text-[11px] font-semibold">Reflexão</div>
           </button>
           <button type="button" id="step-btn-3" data-step="3" class="step-card rounded-lg px-1.5 py-1 text-left">
             <div id="step-tag-3" class="text-[9px] uppercase font-bold tracking-wider opacity-75">3º Passo</div>
-            <div id="step-lbl-3" class="text-[11px] font-semibold truncate">Deslocar</div>
+            <div id="step-lbl-3" class="step-lbl text-[11px] font-semibold">Deslocar</div>
           </button>
           <button type="button" id="step-btn-4" data-step="4" class="step-card active rounded-lg px-1.5 py-1 text-left">
             <div id="step-tag-4" class="text-[9px] uppercase font-bold tracking-wider opacity-75">4º Passo</div>
-            <div id="step-lbl-4" class="text-[11px] font-semibold truncate">Integral</div>
+            <div id="step-lbl-4" class="step-lbl text-[11px] font-semibold">Integral</div>
           </button>
         </div>
 

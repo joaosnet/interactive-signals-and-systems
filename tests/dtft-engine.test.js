@@ -111,3 +111,45 @@ test('DTFT: parametros limitados a faixa e LaTeX dos pares', () => {
   assert.equal(calculateDTFTData('exp', -0.5).latexTime, String.raw`(-0.5)^{n}\,u[n]`);
   assert.equal(calculateDTFTData('rect', 2).peakMag, 5);
 });
+
+// ---- Identidades citadas no caderno do módulo DTFT -----------------------------
+test('Caderno DTFT: soma parcial do cosseno em Ω₀ e erro da exponencial causal', () => {
+  for (const w0 of [0.3, 1, 2.8]) {
+    const d = calculateDTFTData('cos', w0);
+    for (const N of [0, 1, 5, 40]) {
+      // X_N(Ω₀) = N + 1/2 + (1/2)·sin((2N+1)Ω₀)/sin(Ω₀)
+      const p = d.partialSum(w0, N);
+      assert.ok(Math.abs(p.re - (N + 0.5 + (0.5 * Math.sin((2 * N + 1) * w0)) / Math.sin(w0))) < 1e-9);
+      assert.ok(Math.abs(p.im) < 1e-9);
+    }
+  }
+  for (const a of [-0.9, 0.7]) {
+    const d = calculateDTFTData('exp', a);
+    for (const N of [0, 3, 10]) {
+      for (const w of [1, -2]) {
+        // |X − X_N| = |a|^{N+1}·|X|
+        const X = d.evalX(w);
+        const P = d.partialSum(w, N);
+        assert.ok(Math.abs(Math.hypot(X.re - P.re, X.im - P.im) - Math.abs(a) ** (N + 1) * d.mag(w)) < 1e-9);
+      }
+    }
+  }
+});
+
+test('Caderno DTFT: fase da primeira diferença e amplitude da média móvel', () => {
+  const diff = calculateDTFTData('diff');
+  for (const w of [-3, -1, 0.5, 3]) {
+    assert.ok(Math.abs(diff.phase(w) - ((w > 0 ? Math.PI / 2 : -Math.PI / 2) - w / 2)) < 1e-12);
+  }
+  for (const M of [2, 3, 8]) {
+    const d = calculateDTFTData('movavg', M);
+    for (const w of [-2.9, -1, 0.7, 3.1]) {
+      const A = Math.sin((M * w) / 2) / (M * Math.sin(w / 2));
+      const th = (-(M - 1) / 2) * w;
+      assert.ok(dist(d.evalX(w), { re: A * Math.cos(th), im: A * Math.sin(th) }) < 1e-12);
+    }
+  }
+  for (const a of [0.1, 0.6, 0.9]) {
+    assert.ok(Math.abs(calculateDTFTData('bilateral', a).evalX(0).re - (1 + a) / (1 - a)) < 1e-12);
+  }
+});

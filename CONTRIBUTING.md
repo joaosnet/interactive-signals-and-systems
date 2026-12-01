@@ -84,7 +84,10 @@ Se ele pedir um ajuste, a conversa acontece na página do pedido.
 | --- | --- |
 | Botões, títulos e rótulos da interface (português e inglês) | `js/i18n.js` |
 | Textos do caderno e fórmulas de Laplace, Z, DTFT, DFT e convolução discreta | `js/modules/<módulo>.js` |
-| Textos do caderno de convolução, série de Fourier e CTFT | `js/notebook.js` |
+| Textos do caderno de convolução | `js/notebook.js` |
+| Textos do caderno da série de Fourier e da CTFT | `js/notebook-fourier.js` e `js/notebook-ctft.js` |
+| Nomes completos dos módulos e das funções (rect, sinc, u...) | `js/catalog.js` |
+| Camadas que o aluno liga e desliga no palco | `layers: [...]` no módulo; regras em `js/layers.js` |
 | A matemática de cada módulo | `js/*-engine.js` e `js/math-engine.js` |
 | Este guia | `CONTRIBUTING.md` |
 
@@ -128,7 +131,10 @@ npm test
 - **Matemática no padrão Lathi/UFPA:** $u(0) = 1/2$, $\operatorname{sinc}(x) = \sin(x)/x$.
 - **Um módulo novo é um arquivo** em `js/modules/` com `registerModule({...})`,
   mais um motor sem interface em `js/` e os testes em `tests/`. Use
-  `js/modules/laplace.js` como modelo.
+  `js/modules/laplace.js` como modelo. O contrato completo, as camadas e as
+  regras do caderno estão em [docs/ARQUITETURA.md](docs/ARQUITETURA.md).
+- **Caderno com todos os passos:** uma manipulação matemática por linha, com
+  `note` explicando o porquê quando ajudar, terminando nos números do momento.
 - **Toda conta nova ganha teste**, de preferência comparando a forma fechada
   com a integral ou a soma numérica.
 - **Textos em português e inglês**, com acentuação correta.

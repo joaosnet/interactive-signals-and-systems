@@ -86,6 +86,7 @@ $$X(\omega) = \int_{-\infty}^{+\infty} x(t) e^{-j\omega t} \, dt \quad \Longleft
 
 Recursos do módulo:
 - **Representação em Planos Duplos**: O sinal aperiódico $x(t)$ ocupa o plano frontal ($z = 0$), enquanto o espectro contínuo de magnitude $|X(\omega)|$ e a curva de fase $\angle X(\omega)$ são desenhados nos planos espectrais.
+- **Animação do Núcleo $x(t)e^{-j\omega t}$**: Nos passos 1 a 3, uma sonda varre $\omega$ e o palco mostra os produtos $x(t)\cos(\omega t)$ e $-x(t)\sin(\omega t)$ em planos próprios, com a área positiva em verde e a negativa em vermelho: essas áreas são $\operatorname{Re}\{X(\omega)\}$ e $\operatorname{Im}\{X(\omega)\}$. Nos passos 1 e 2, $|X(\omega)|$ vai sendo construído ponto a ponto, e um inserto mostra o fasor $X(\omega)$ no plano complexo.
 - **Convenção UFPA / Lathi**: Padronização unificada $\operatorname{sinc}(x) = \sin(x)/x$ (com atalho opcional `sincpi(x)`) e $\operatorname{tri}(t/a) \leftrightarrow a\,\operatorname{sinc}^2(\omega a / 2)$.
 - **Ponte de Khutoryansky ($T_0 \to \infty$)**: Controle interativo de expansão do período mostrando as raias discretas $T_0 D_n$ convergindo para o envelope contínuo $X(\omega)$.
 - **Conservação de Energia de Rayleigh-Parseval**: Verificação numérica em tempo real da equivalência:
@@ -184,10 +185,13 @@ Recursos do módulo:
 - **Projeções de Câmera**: Alternância imediata entre `3D Livre`, `2D Tempo (Frontal)`, `2D Espectro (Lateral)` e `Vista Superior`.
 - **Modo Projetor**: Fundo branco absoluto (`#ffffff`), eixos em preto sólido (`#000000`), traço com espessura 1.55x e curvas de alta saturação (`#00449e`, `#be123c`, `#047857`), calibrados para projetores de salas de aula e auditórios.
 - **Tema Dark Technical**: Ambiente escuro de baixo brilho (`#090b10`) para trabalho prolongado em laboratório.
-- **Experiência Móvel**: Layout com painel retrátil inferior (*bottom-sheet*), gestos de toque na órbita 3D, teclado matemático virtual (`⌨`), barra rápida de funções (`u(t)`, `rect(t)`, `tri(t)`, `δ(t)`, `sinc(t)`) e alternância para teclado nativo (`Abc`).
+- **Experiência Móvel**: Layout com painel retrátil inferior (*bottom-sheet*) que rola como um bloco único (nada fica cortado), seletor de módulos em faixa horizontal, gestos de toque na órbita 3D, teclado matemático virtual (`⌨`), barra rápida de funções (`u(t)`, `rect(t)`, `tri(t)`, `δ(t)`, `sinc(t)`) e alternância para teclado nativo (`Abc`).
 - **Modo Zen (`Z`)**: Oculta barras laterais e dedica 100% da viewport ao palco 3D.
 - **Interface Bilíngue**: Suporte a Inglês e Português do Brasil com armazenamento local de preferências (`localStorage`).
 - **Caderno em Foco**: O botão "Abrir caderno" tira a dedução do painel e a põe no lugar do palco, como uma folha pautada em que cada linha é escrita à mão, com a caneta acompanhando o traço. Trocar de passo vira uma página nova; mexer no slider atualiza os números no lugar.
+- **Caderno com Todos os Passos**: Cada passo traz a dedução inteira, uma manipulação por linha (Euler, integração por partes, completar quadrado, simetrias, séries geométricas...), com um comentário explicando o porquê e, no fim, as contas com os números do momento.
+- **Camadas por Módulo**: O botão *Camadas* lista as partes da cena do módulo ativo (núcleo da CTFT, superfície |X(s)|, ROC, harmônicas...) e as comuns a todas as cenas; cada uma liga e desliga, e a escolha fica salva.
+- **Nomes Completos**: O seletor mostra o nome por extenso de cada módulo, com a sigla e a fórmula de definição inteira; os atalhos do editor mostram o nome de cada função (degrau unitário, pulso retangular, seno cardinal...).
 - **Três Idiomas**: Português, inglês e espanhol, na interface, nos cadernos e nos exemplos. O botão de idioma percorre os três e a escolha fica salva; `#lang=es` na URL abre direto em espanhol.
 
 ---
@@ -207,6 +211,8 @@ Recursos do módulo:
 ---
 
 ## Arquitetura do Repositório
+
+A organização em camadas, o contrato de um módulo, as camadas visuais e as regras do caderno estão em [docs/ARQUITETURA.md](docs/ARQUITETURA.md).
 
 ```
 interactive-signals-and-systems/
@@ -230,7 +236,11 @@ interactive-signals-and-systems/
 │   │   ├── <módulo>.js     #   Slider, animação, cena, caderno e galeria de cada módulo
 │   │   └── *-editor.js, aux-slider.js  # Editores de sequências e de polos e zeros, e o segundo slider
 │   ├── stage-3d.js         # Renderizador Canvas 2D com câmera em perspectiva própria
+│   ├── catalog.js          # Nomes completos dos módulos e das funções
+│   ├── layers.js           # Camadas visuais declaradas pelos módulos
 │   ├── notebook.js         # Caderno de resolução passo a passo
+│   ├── notebook-fourier.js # Caderno da série de Fourier
+│   ├── notebook-ctft.js    # Caderno da transformada de Fourier
 │   ├── notebook-sheet.js   # Caderno em foco (folha pautada)
 │   ├── ui.js               # Núcleo da interface: troca de módulo, passos e slider
 │   ├── ui/                 # Preferências, idioma, galerias, editor de sinais, widgets e eventos

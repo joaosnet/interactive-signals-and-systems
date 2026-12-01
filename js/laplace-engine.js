@@ -235,7 +235,9 @@ export function calculateLaplaceData(presetKey = 'exp', aVal = 1, w0Val = 2, cus
     mag,
     inROC,
     hasFourier,
-    stability
+    stability,
+    // Frações parciais do sinal montado pelo aluno (null nos pares prontos)
+    residues: built.residues || null
   };
 }
 

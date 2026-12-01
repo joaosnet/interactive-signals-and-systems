@@ -161,17 +161,7 @@ export function initUIEventListeners() {
   const layersPopover = document.getElementById('layers-popover');
   wireAnchoredPopover(layersBtn, layersPopover, { align: 'end' });
 
-  ['waterfall', 'labels', 'spectrumWall', 'phaseSpectrum', 'grid', 'thickStroke'].forEach(layerKey => {
-    const cb = document.getElementById(`layer-cb-${layerKey}`);
-    if (cb) {
-      cb.checked = state.layers[layerKey] !== false;
-      cb.addEventListener('change', () => {
-        state.layers[layerKey] = cb.checked;
-        saveStatePreferences();
-        updateScene3D();
-      });
-    }
-  });
+  // As caixas de cada camada são montadas por renderLayersPopover() (js/ui/layers-panel.js)
 
   // 10. Popover de Configurações (Popover API Nativo + Fallback Ancorado - Modern Web Guidance)
   const settingsBtn = document.getElementById('btn-settings-toggle');

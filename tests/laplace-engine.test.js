@@ -85,3 +85,33 @@ test('Laplace: parametros sao limitados a faixa do preset e o LaTeX acompanha o 
   assert.equal(calculateLaplaceData('exp', 1).latexROC, String.raw`\operatorname{Re}\{s\} > -1`);
   assert.equal(calculateLaplaceData('bilateral', 2).latexROC, String.raw`-2 < \operatorname{Re}\{s\} < 2`);
 });
+
+test('Laplace do aluno: as frações parciais expostas reconstroem x(t)', () => {
+  const custom = { poles: [{ re: -1, im: 2 }, { re: 0.5, im: 0 }], zeros: [{ re: -2, im: 0 }], gain: 3, rocIndex: 1 };
+  const data = calculateLaplaceData('custom', 0, 0, custom);
+  assert.equal(data.presetKey, 'custom');
+  assert.equal(data.residues.length, 3);
+  // Polo -1±j2 à esquerda da faixa -1 < Re{s} < 0.5 → causal; polo 0.5 à direita → anticausal
+  assert.deepEqual(data.residues.map((r) => r.causal), [true, true, false]);
+  for (const t of [-2.3, -0.4, 0.7, 1.9]) {
+    let acc = 0;
+    data.residues.forEach(({ p, r, causal }) => {
+      const active = causal ? t > 0 : t < 0;
+      if (!active) return;
+      acc += (causal ? 1 : -1) * Math.exp(p.re * t) * (r.re * Math.cos(p.im * t) - r.im * Math.sin(p.im * t));
+    });
+    assert.ok(Math.abs(acc - data.fnTime(t)) < 1e-9, `t=${t}`);
+  }
+  // Σ r_k/(s - p_k) = X(s) num ponto qualquer
+  const s = { re: 0.2, im: 0.9 };
+  let sum = { re: 0, im: 0 };
+  data.residues.forEach(({ p, r }) => {
+    const d = { re: s.re - p.re, im: s.im - p.im };
+    const m = d.re * d.re + d.im * d.im;
+    sum = { re: sum.re + (r.re * d.re + r.im * d.im) / m, im: sum.im + (r.im * d.re - r.re * d.im) / m };
+  });
+  const x = data.evalX(s.re, s.im);
+  assert.ok(Math.abs(sum.re - x.re) < 1e-12 && Math.abs(sum.im - x.im) < 1e-12);
+  // Pares prontos não trazem frações parciais
+  assert.equal(calculateLaplaceData('exp', 1).residues, null);
+});

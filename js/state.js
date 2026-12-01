@@ -60,14 +60,8 @@ try {
   if (saved) initialVisibleSections = { ...initialVisibleSections, ...JSON.parse(saved) };
 } catch (e) {}
 
-let initialLayers = {
-  waterfall: true,
-  labels: true,
-  spectrumWall: true,
-  phaseSpectrum: true,
-  grid: true,
-  thickStroke: false
-};
+// Só as escolhas do aluno; o padrão de cada camada vem da declaração (js/layers.js)
+let initialLayers = {};
 try {
   const saved = localStorage.getItem('conv3d_layers');
   if (saved) initialLayers = { ...initialLayers, ...JSON.parse(saved) };

@@ -11,6 +11,7 @@ import { activeModule } from '../modules/index.js';
 import { renderModuleSwitcher, stageHintText, updateStepLabels, renderPresetGallery } from '../ui.js';
 import { updateThemeCycleButtonUI } from './preferences.js';
 import { hudState, renderHUDOscilloscope, updateHUDTitle, updateParametricHUDPreview } from './hud.js';
+import { decorateFunctionChips } from './function-chips.js';
 import { tx } from '../lang.js';
 
 export function applyLanguage(lang) {
@@ -43,12 +44,6 @@ export function applyLanguage(lang) {
     'lbl-audio-btn': isEn ? 'Audio' : tx('Áudio', 'Audio'),
     'lbl-layers-btn': isEn ? 'Layers' : tx('Camadas', 'Capas'),
     'lbl-layers-title': dict.layersTitle,
-    'lbl-layer-waterfall': dict.layerWaterfall,
-    'lbl-layer-spectrum': dict.layerSpectrum,
-    'lbl-layer-phase': dict.layerPhase,
-    'lbl-layer-labels': dict.layerLabels,
-    'lbl-layer-grid': dict.layerGrid,
-    'lbl-layer-thick': dict.layerThick,
     'lbl-zen-mode': isEn ? 'Focus' : 'Foco',
     'lbl-stage-hint': stageHintText(isEn),
     'lbl-github-contribute': isEn ? 'Contribute' : 'Contribuir',
@@ -93,7 +88,7 @@ export function applyLanguage(lang) {
     'hud-lbl-shape-tri': dict.hudShapeTri,
     'hud-lbl-shape-pulse': dict.hudShapePulse,
     'hud-lbl-shape-step': dict.hudShapeStep,
-    'hud-lbl-shape-exp': isEn ? 'Exp.' : 'Exp.',
+    'hud-lbl-shape-exp': isEn ? 'Exponential' : tx('Exponencial', 'Exponencial'),
     'hud-lbl-shape-ramp': dict.hudShapeRamp,
     'hud-lbl-shape-sin': dict.hudShapeSin,
     'hud-lbl-slider-a': dict.hudSliderA,
@@ -172,6 +167,7 @@ export function applyLanguage(lang) {
   }
 
   updateStepLabels();
+  decorateFunctionChips();
   renderPresetGallery();
   updateNotebookUI(false);
   updateScene3D();

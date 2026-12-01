@@ -266,6 +266,34 @@ export const ctftModule = registerModule({
   i18n: { title: 'modCTFTTitle', sub: 'modCTFTSub', stepPrefix: 'stepCTFT', regionsTitle: 'regionsCTFTTitle' },
   zenLabel: 'X(ω)',
   controls: ['ctft-mode-selector'],
+  mobileZoomOut: 1.22,   // recuo extra da câmera em telas estreitas (a caixa tem 5 planos)
+  layers: [
+    {
+      id: 'ctftKernel', default: true,
+      label: { pt: 'Núcleo x(t)·e^(−jωt): partes real e imaginária', en: 'Kernel x(t)·e^(−jωt): real and imaginary parts', es: 'Núcleo x(t)·e^(−jωt): partes real e imaginaria' },
+      hint: { pt: 'Áreas verde (+) e vermelha (−) somam Re{X(ω)} e Im{X(ω)}', en: 'Green (+) and red (−) areas add up to Re{X(ω)} and Im{X(ω)}', es: 'Las áreas verde (+) y roja (−) suman Re{X(ω)} e Im{X(ω)}' }
+    },
+    {
+      id: 'ctftTrace', default: true,
+      label: { pt: '|X(ω)| construído pela sonda (passos 1 e 2)', en: '|X(ω)| built by the probe (steps 1 and 2)', es: '|X(ω)| construido por la sonda (pasos 1 y 2)' }
+    },
+    {
+      id: 'ctftPhasor', default: true,
+      label: { pt: 'Fasor X(ω) no plano complexo', en: 'Phasor X(ω) on the complex plane', es: 'Fasor X(ω) en el plano complejo' }
+    },
+    {
+      id: 'phaseSpectrum', default: true,
+      label: { pt: 'Espectro de fase ∠X(ω) (passos 2 e 3)', en: 'Phase spectrum ∠X(ω) (steps 2 and 3)', es: 'Espectro de fase ∠X(ω) (pasos 2 y 3)' }
+    },
+    {
+      id: 'ctftBridge', default: true,
+      label: { pt: 'Raias T₀·Dₙ da ponte série → transformada', en: 'T₀·Dₙ lines of the series → transform bridge', es: 'Líneas T₀·Dₙ del puente serie → transformada' }
+    },
+    {
+      id: 'ctftGhost', default: true,
+      label: { pt: 'Sinal e espectro originais tracejados (propriedades)', en: 'Dashed original signal and spectrum (properties)', es: 'Señal y espectro originales punteados (propiedades)' }
+    }
+  ],
 
   // Cena, caderno e galeria vivem em stage-3d.js, notebook.js e ui.js
   renderScene: (scene, dt) => renderCTFTScene3D(dt),

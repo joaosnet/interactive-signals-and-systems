@@ -21,6 +21,9 @@ import { listModules, getModule, activeModule } from './modules/index.js';
 import { recomputeCTFT } from './modules/ctft.js';
 import { syncInputsWithPreset, setActiveMathField, updateHUDTitle, updateParametricHUDPreview, closeSignalHUD } from './ui/hud.js';
 import { tx } from './lang.js';
+import { renderLayersPopover } from './ui/layers-panel.js';
+import { moduleFullName, moduleAbbr, moduleTex } from './catalog.js';
+import { renderMath } from './math-engine.js';
 
 export * from './ui/preferences.js';
 export * from './ui/language.js';
@@ -28,6 +31,7 @@ export * from './ui/gallery.js';
 export * from './ui/hud.js';
 export * from './ui/widgets.js';
 export * from './ui/events.js';
+export * from './ui/layers-panel.js';
 
 
 // state.t é o tempo t na convolução e na série de Fourier e a frequência ω na CTFT.
@@ -51,14 +55,28 @@ export function renderModuleSwitcher() {
       btn.id = `mod-btn-${mod.id}`;
       btn.dataset.module = mod.id;
       btn.setAttribute('role', 'tab');
-      btn.className = 'module-pill-btn py-1.5 px-1.5 rounded-lg border text-left flex flex-col justify-center';
+      btn.className = 'module-pill-btn rounded-lg border text-left flex flex-col justify-start';
+      // Nome por extenso + sigla + fórmula de definição inteira (sem reticências)
+      const head = document.createElement('span');
+      head.className = 'mod-head';
       const title = document.createElement('span');
-      title.className = 'mod-title text-xs font-bold leading-tight';
-      title.textContent = dict[mod.i18n.title] || mod.id;
+      title.className = 'mod-title font-bold leading-tight';
+      title.textContent = moduleFullName(mod.id) || dict[mod.i18n.title] || mod.id;
+      head.append(title);
+      const abbr = moduleAbbr(mod.id);
+      if (abbr) {
+        const badge = document.createElement('span');
+        badge.className = 'mod-abbr font-mono-code';
+        badge.textContent = abbr;
+        head.append(badge);
+      }
       const sub = document.createElement('span');
-      sub.className = 'mod-sub text-[9px] font-mono-code opacity-75 truncate';
-      sub.textContent = dict[mod.i18n.sub] || '';
-      btn.append(title, sub);
+      sub.className = 'mod-sub';
+      const tex = moduleTex(mod.id);
+      if (tex) renderMath(sub, tex, false);
+      else sub.textContent = dict[mod.i18n.sub] || '';
+      btn.title = `${title.textContent}${abbr ? ` (${abbr})` : ''}`;
+      btn.append(head, sub);
       btn.addEventListener('click', () => switchModule(mod.id));
       return btn;
     }));
@@ -72,7 +90,8 @@ export function renderModuleSwitcher() {
       btn.dataset.module = mod.id;
       btn.className = 'px-2 py-0.5 rounded-md font-bold seg-btn';
       btn.textContent = mod.zenLabel;
-      btn.setAttribute('aria-label', dict[mod.i18n.title] || mod.id);
+      btn.title = moduleFullName(mod.id);
+      btn.setAttribute('aria-label', moduleFullName(mod.id));
       btn.addEventListener('click', () => switchModule(mod.id));
       return btn;
     }));
@@ -82,11 +101,20 @@ export function renderModuleSwitcher() {
 }
 
 export function syncModuleSwitcher() {
+  renderLayersPopover();
   document.querySelectorAll('#module-switcher [data-module]').forEach((btn) => {
     const isActive = btn.dataset.module === state.activeModule;
     btn.classList.toggle('active', isActive);
     btn.setAttribute('aria-selected', String(isActive));
     btn.tabIndex = isActive ? 0 : -1;
+    // Na faixa horizontal do celular, traz o módulo ativo para a vista (só na horizontal)
+    const nav = btn.parentElement;
+    if (isActive && nav && nav.scrollWidth > nav.clientWidth + 1) {
+      const left = btn.offsetLeft - nav.offsetLeft;
+      if (left < nav.scrollLeft || left + btn.offsetWidth > nav.scrollLeft + nav.clientWidth) {
+        nav.scrollLeft = Math.max(0, left - 8);
+      }
+    }
   });
   document.querySelectorAll('#zen-module-switcher [data-module]').forEach((btn) => {
     const isActive = btn.dataset.module === state.activeModule;

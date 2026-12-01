@@ -20,7 +20,31 @@ export const fourierModule = registerModule({
   hash: 'fourier',
   i18n: { title: 'modFourierTitle', sub: 'modFourierSub', stepPrefix: 'stepFourier', regionsTitle: 'regionsFourierTitle' },
   zenLabel: '∑ Cₙ',
+  mobileZoomOut: 1.15,   // recuo extra da câmera em telas estreitas
   controls: ['fourier-slider-row', 'btn-audio-toggle', 'fourier-form-selector'],
+  layers: [
+    {
+      id: 'spectrumWall', default: true,
+      label: { pt: 'Parede do espectro discreto |Cₙ| / |Dₙ|', en: 'Discrete spectrum wall |Cₙ| / |Dₙ|', es: 'Pared del espectro discreto |Cₙ| / |Dₙ|' }
+    },
+    {
+      id: 'fourierHarmonics', default: true,
+      label: { pt: 'Harmônicas individuais em profundidade', en: 'Individual harmonics in depth', es: 'Armónicos individuales en profundidad' },
+      hint: { pt: 'Uma senoide por n, no plano z = n', en: 'One sinusoid per n, on the plane z = n', es: 'Una sinusoide por n, en el plano z = n' }
+    },
+    {
+      id: 'fourierSynthesis', default: true,
+      label: { pt: 'Síntese parcial S_N(t) sobre f(t)', en: 'Partial synthesis S_N(t) over f(t)', es: 'Síntesis parcial S_N(t) sobre f(t)' }
+    },
+    {
+      id: 'fourierScan', default: true,
+      label: { pt: 'Plano de varredura no instante t', en: 'Scan plane at instant t', es: 'Plano de barrido en el instante t' }
+    },
+    {
+      id: 'fourierDC', default: true,
+      label: { pt: 'Nível médio a₀ (componente contínua)', en: 'Mean level a₀ (DC component)', es: 'Nivel medio a₀ (componente continua)' }
+    }
+  ],
 
   // Cena, caderno e galeria vivem em stage-3d.js, notebook.js e ui.js
   renderScene: (scene, dt) => renderFourierScene3D(dt),

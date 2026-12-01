@@ -552,7 +552,10 @@ export function detectSupportAndRegions(fnX, fnH, exprX = '', exprH = '', isComm
     let a = null;
     let b = null;
     const step = 0.025;
-    for (let t = -30.0; t <= 30.0; t += step) {
+    // Contador inteiro: somar 0.025 repetidamente acumula erro e a borda em 1
+    // virava 0.95 depois do arredondamento para a grade de 0.05.
+    for (let k = 0; k <= 2400; k++) {
+      const t = -30.0 + k * step;
       if (Math.abs(fn(t)) > 1e-3) {
         const snap = (Math.round(t * 20) / 20) || 0; // "|| 0" normaliza -0
         if (a === null) a = snap;

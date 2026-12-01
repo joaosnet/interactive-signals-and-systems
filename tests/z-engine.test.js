@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { Z_PRESETS, calculateZData, numericZ } from '../js/z-engine.js';
+import { zPartialFractions } from '../js/pz-engine.js';
 
 // Raio de teste dentro da ROC de cada par
 function radiusInROC(roc) {
@@ -111,4 +112,43 @@ test('Z: parametros sao limitados a faixa do preset e o LaTeX acompanha o sinal 
   // cos(pi/2 n): o termo em z do denominador some
   assert.equal(calculateZData('cos', 0, Math.PI / 2).latexX, String.raw`\frac{z^2}{z^2 + 1}`);
   assert.equal(calculateZData('sin', 0, 0.8).latexX, String.raw`\frac{0.72\,z}{z^2 - 1.39z + 1}`);
+});
+
+test('Z: frações parciais de X(z)/z reconstroem X(z) e a sequência do aluno', () => {
+  // z/(z - 0.5) - z/(z - 2) em forma fatorada: K = -1.5, zero na origem
+  const pf = zPartialFractions([{ re: 0.5, im: 0 }, { re: 2, im: 0 }], [{ re: 0, im: 0 }], -1.5);
+  assert.ok(Math.abs(pf.c0.re) < 1e-12);
+  assert.ok(Math.abs(pf.terms[0].c.re - 1) < 1e-12 && Math.abs(pf.terms[1].c.re + 1) < 1e-12);
+  // Sem polo na origem nem zeros demais, e com polos complexos
+  assert.equal(zPartialFractions([{ re: 0, im: 0 }], [], 1), null);
+  assert.equal(zPartialFractions([{ re: 0.5, im: 0 }], [{ re: 1, im: 0 }, { re: 2, im: 0 }], 1), null);
+
+  const custom = { poles: [{ re: 0.6, im: 0.5 }, { re: -1.4, im: 0 }], zeros: [{ re: 0.3, im: 0 }], gain: 2, rocIndex: 1 };
+  const data = calculateZData('custom', 0, 0, custom);
+  assert.equal(data.presetKey, 'custom');
+  const { c0, terms } = data.residues;
+  // |0.6 ± j0.5| ≈ 0.78 fica dentro do anel 0.78 < |z| < 1.4 → causal; o polo -1.4 fica fora → anticausal
+  assert.deepEqual(terms.map((t) => t.causal), [true, true, false]);
+  const z = { re: 1.0, im: 0.3 };
+  let acc = { ...c0 };
+  terms.forEach(({ p, c }) => {
+    // c·z/(z - p)
+    const n = { re: c.re * z.re - c.im * z.im, im: c.re * z.im + c.im * z.re };
+    const d = { re: z.re - p.re, im: z.im - p.im };
+    const m = d.re * d.re + d.im * d.im;
+    acc = { re: acc.re + (n.re * d.re + n.im * d.im) / m, im: acc.im + (n.im * d.re - n.re * d.im) / m };
+  });
+  const x = data.evalX(z.re, z.im);
+  assert.ok(Math.abs(acc.re - x.re) < 1e-9 && Math.abs(acc.im - x.im) < 1e-9);
+  // x[n] = c0 δ[n] + Σ_causal c_k p_k^n u[n] - Σ_anti c_k p_k^n u[-n-1]
+  for (const n of [-4, -1, 0, 1, 3, 6]) {
+    let v = n === 0 ? c0.re : 0;
+    terms.forEach(({ p, c, causal }) => {
+      if (causal ? n < 0 : n >= 0) return;
+      const r = Math.hypot(p.re, p.im) ** n;
+      const th = Math.atan2(p.im, p.re) * n;
+      v += (causal ? 1 : -1) * r * (c.re * Math.cos(th) - c.im * Math.sin(th));
+    });
+    assert.ok(Math.abs(v - data.fnSeq(n)) < 1e-6, `n=${n}: ${v} vs ${data.fnSeq(n)}`);
+  }
 });
