@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
   <!-- Primary Meta Tags -->
-  <title>Sinais &amp; Sistemas 3D — Laboratório Interativo de Convolução e Série de Fourier</title>
-  <meta name="title" content="Sinais &amp; Sistemas 3D — Laboratório Interativo de Convolução e Série de Fourier" />
-  <meta name="description" content="Laboratório 3D interativo para Convolução Contínua e Análise de Séries de Fourier em tempo real (120 FPS). Resolução analítica passo a passo, simetrias, teorema de Parseval e áudio harmônico." />
-  <meta name="keywords" content="Sinais e Sistemas, Convolução Contínua, Série de Fourier, Lathi, Oppenheim, Engenharia Elétrica, UFPA, Transformada de Fourier, Efeito Gibbs, Teorema de Parseval, Simetria Meia-Onda, Three.js 3D, Web Audio" />
+  <title>Sinais &amp; Sistemas 3D — Laboratório Interativo de Convolução, Fourier, Laplace e Z</title>
+  <meta name="title" content="Sinais &amp; Sistemas 3D — Laboratório Interativo de Convolução, Fourier, Laplace e Z" />
+  <meta name="description" content="Laboratório 3D interativo de Sinais e Sistemas em oito módulos: convolução contínua e discreta, série de Fourier, transformadas de Fourier (CTFT, DTFT e DFT/FFT), Laplace e Z. Resolução analítica passo a passo, simetrias, teorema de Parseval e áudio harmônico." />
+  <meta name="keywords" content="Sinais e Sistemas, Convolução Contínua, Série de Fourier, Lathi, Oppenheim, Engenharia Elétrica, UFPA, Convolução Discreta, Transformada de Fourier, CTFT, DTFT, DFT, FFT, Transformada de Laplace, Transformada Z, Efeito Gibbs, Teorema de Parseval, Simetria Meia-Onda, Canvas 2D, Web Audio" />
   <meta name="author" content="João Santos" />
   <meta name="robots" content="index, follow" />
   <meta name="theme-color" content="#00449e" />
@@ -21,16 +21,17 @@
   <!-- Open Graph / Facebook -->
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://joaosnet.github.io/interactive-signals-and-systems/" />
-  <meta property="og:title" content="Sinais &amp; Sistemas 3D — Laboratório Interativo de Convolução e Série de Fourier" />
-  <meta property="og:description" content="Aprenda Convolução e Série de Fourier com geometria espacial 3D, passo a passo analítico manuscrito e síntese sonora em tempo real." />
+  <meta property="og:title" content="Sinais &amp; Sistemas 3D — Laboratório Interativo de Convolução, Fourier, Laplace e Z" />
+  <meta property="og:description" content="Aprenda convolução, Fourier, Laplace e transformada Z em oito módulos, com geometria espacial 3D, passo a passo analítico manuscrito e síntese sonora em tempo real." />
   <meta property="og:image" content="https://joaosnet.github.io/interactive-signals-and-systems/assets/og-banner.svg" />
   <meta property="og:locale" content="pt_BR" />
   <meta property="og:locale:alternate" content="en_US" />
+  <meta property="og:locale:alternate" content="es_ES" />
 
   <!-- Twitter Cards -->
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:url" content="https://joaosnet.github.io/interactive-signals-and-systems/" />
-  <meta name="twitter:title" content="Sinais &amp; Sistemas 3D — Convolução e Fourier Interativos" />
+  <meta name="twitter:title" content="Sinais &amp; Sistemas 3D — Convolução, Fourier, Laplace e Z Interativos" />
   <meta name="twitter:description" content="Laboratório interativo 3D com resolução passo a passo e síntese harmônica para estudantes de Engenharia e Ciências Exatas." />
   <meta name="twitter:image" content="https://joaosnet.github.io/interactive-signals-and-systems/assets/og-banner.svg" />
 
@@ -42,14 +43,20 @@
       {
         "@type": "LearningResource",
         "name": "Laboratório Interativo 3D de Sinais e Sistemas",
-        "description": "Simulação interativa 3D de convolução contínua e decomposição em série de Fourier com resolução matemática passo a passo baseada nas obras de B. P. Lathi e A. V. Oppenheim.",
+        "description": "Simulação interativa 3D de Sinais e Sistemas em oito módulos (convolução contínua e discreta, série de Fourier, transformadas de Fourier (CTFT, DTFT e DFT/FFT), Laplace e Z), com resolução matemática passo a passo baseada nas obras de B. P. Lathi e A. V. Oppenheim.",
         "url": "https://joaosnet.github.io/interactive-signals-and-systems/",
         "educationalLevel": "Higher Education",
         "learningResourceType": "Interactive Simulation",
-        "inLanguage": ["pt-BR", "en"],
+        "inLanguage": ["pt-BR", "en", "es"],
         "about": [
           "Continuous-time Convolution",
+          "Discrete-time Convolution",
           "Fourier Series Analysis",
+          "Continuous-time Fourier Transform",
+          "Discrete-time Fourier Transform",
+          "Discrete Fourier Transform",
+          "Laplace Transform",
+          "Z-transform",
           "Parseval's Theorem",
           "Gibbs Phenomenon",
           "Symmetry in Signals"
@@ -66,7 +73,7 @@
         "url": "https://joaosnet.github.io/interactive-signals-and-systems/",
         "applicationCategory": "EducationalApplication",
         "operatingSystem": "Any",
-        "browserRequirements": "Requires WebGL, HTML5 Canvas, ES6 Modules"
+        "browserRequirements": "Requires HTML5 Canvas 2D and ES6 Modules"
       }
     ]
   }
