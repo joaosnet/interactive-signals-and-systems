@@ -679,31 +679,48 @@ export function renderConvolutionScene3D(dt = 0.016) {
     draw3DPolyline(shiftedPts, pal.x2, shiftWidth, [], isMovingFocused, movingTarget);
     ctx3d.globalAlpha = 1.0;
 
-    const [mA, mB] = sig.supportMoving;
-    [effectiveT - mB, effectiveT - mA].forEach((edgeTau) => {
-      if (Number.isFinite(edgeTau) && edgeTau >= TAU_MIN && edgeTau <= TAU_MAX) {
-        draw3DLine({ x: edgeTau, y: -0.08, z: activeZ }, { x: edgeTau, y: 1.18, z: activeZ }, pal.x2, 1.4 * strokeScale, [4, 3]);
-      }
-    });
-
-    if (isFocusActive) ctx3d.globalAlpha = 0.22;
-    const prodPoly = buildCurveAreaPolygon(prodPts);
-    draw3DPolygon(prodPoly, pal.prodFill, null);
-
-    // Hachuras de Riemann
-    for (let i = 0; i <= SAMPLES; i += 6) {
-      const tau = TAU_MIN + i * dTau;
-      const pv = sig.fnFixed(tau) * sig.fnMoving(effectiveT - tau);
-      if (Math.abs(pv) > 0.015) {
-        draw3DLine({ x: tau, y: 0, z: activeZ }, { x: tau, y: pv, z: activeZ }, pal.prod, 0.85 * strokeScale);
+    // Camada "convSupportMarkers": bordas t - b e t - a de h(t-τ) e, no passo 4,
+    // os limites da integral (max das bordas esquerdas, min das direitas)
+    if (layerOn('convSupportMarkers')) {
+      const [mA, mB] = sig.supportMoving;
+      [effectiveT - mB, effectiveT - mA].forEach((edgeTau) => {
+        if (Number.isFinite(edgeTau) && edgeTau >= TAU_MIN && edgeTau <= TAU_MAX) {
+          draw3DLine({ x: edgeTau, y: -0.08, z: activeZ }, { x: edgeTau, y: 1.18, z: activeZ }, pal.x2, 1.4 * strokeScale, [4, 3]);
+        }
+      });
+      const [fA, fB] = sig.supportFixed;
+      const lowLim = Math.max(fA, effectiveT - mB);
+      const highLim = Math.min(fB, effectiveT - mA);
+      if (state.step === 4 && highLim > lowLim) {
+        [lowLim, highLim].forEach((limTau) => {
+          if (Number.isFinite(limTau) && limTau >= TAU_MIN && limTau <= TAU_MAX) {
+            draw3DLine({ x: limTau, y: 0, z: activeZ - 0.35 }, { x: limTau, y: 0, z: activeZ + 0.35 }, pal.prod, 2.6 * strokeScale);
+          }
+        });
       }
     }
-    draw3DPolyline(prodPts, pal.prod, 2.8 * strokeScale, [], true);
-    if (isFocusActive) ctx3d.globalAlpha = 1.0;
+
+    // Camada "convProductArea": área sob x(τ)h(t-τ), hachuras de Riemann e a curva do produto
+    if (layerOn('convProductArea')) {
+      if (isFocusActive) ctx3d.globalAlpha = 0.22;
+      const prodPoly = buildCurveAreaPolygon(prodPts);
+      draw3DPolygon(prodPoly, pal.prodFill, null);
+
+      // Hachuras de Riemann
+      for (let i = 0; i <= SAMPLES; i += 6) {
+        const tau = TAU_MIN + i * dTau;
+        const pv = sig.fnFixed(tau) * sig.fnMoving(effectiveT - tau);
+        if (Math.abs(pv) > 0.015) {
+          draw3DLine({ x: tau, y: 0, z: activeZ }, { x: tau, y: pv, z: activeZ }, pal.prod, 0.85 * strokeScale);
+        }
+      }
+      draw3DPolyline(prodPts, pal.prod, 2.8 * strokeScale, [], true);
+      if (isFocusActive) ctx3d.globalAlpha = 1.0;
+    }
   }
 
-  // 4. Curva Resultante y(t) na parede lateral
-  if (state.step === 4) {
+  // 4. Curva Resultante y(t) na parede lateral (camada "convOutputTrace")
+  if (state.step === 4 && layerOn('convOutputTrace')) {
     if (isFocusActive) ctx3d.globalAlpha = 0.22;
     const fullConvPts = [];
     for (let i = 0; i <= 100; i++) {
@@ -1072,8 +1089,10 @@ function updateFloatingLabels(sig, effectiveT, yNow, WALL_X) {
 
   const activeZ = state.step >= 3 ? effectiveT : 0.0;
   const [mA, mB] = sig.supportMoving;
-  const showB1 = state.step >= 3 && Number.isFinite(mB);
-  const showB2 = state.step >= 3 && Number.isFinite(mA);
+  // Rótulos das bordas acompanham a camada dos marcadores de suporte
+  const markersOn = layerOn('convSupportMarkers');
+  const showB1 = markersOn && state.step >= 3 && Number.isFinite(mB);
+  const showB2 = markersOn && state.step >= 3 && Number.isFinite(mA);
   const b1Val = showB1 ? effectiveT - mB : 0;
   const b2Val = showB2 ? effectiveT - mA : 0;
 
@@ -1098,7 +1117,7 @@ function updateFloatingLabels(sig, effectiveT, yNow, WALL_X) {
     { id: 'lbl-z', x: -3.5, y: 1.48, z: 6.0, visible: true },
     { id: 'lbl-x1', x: 0.4, y: Math.max(0.7, sig.fnFixed(0.3)) + 0.25, z: activeZ, visible: true },
     { id: 'lbl-x2', x: effectiveT - 1.1, y: 1.18, z: state.step === 1 ? 1.4 : activeZ, visible: true },
-    { id: 'lbl-conv', x: WALL_X, y: yNow + 0.28, z: effectiveT, visible: state.step === 4 },
+    { id: 'lbl-conv', x: WALL_X, y: yNow + 0.28, z: effectiveT, visible: state.step === 4 && layerOn('convOutputTrace') },
     { id: 'lbl-b1', x: b1Val, y: -0.2, z: activeZ, visible: showB1 },
     { id: 'lbl-b2', x: b2Val, y: -0.2, z: activeZ, visible: showB2 }
   ]);

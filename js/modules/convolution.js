@@ -35,6 +35,35 @@ export const convolutionModule = registerModule({
   defaultSliderValue: 1.5,
   notebookEveryFrames: 4,
 
+  // Camadas próprias da cena (ver js/layers.js); "waterfall" mantém o id antigo,
+  // que já pode estar salvo nas preferências dos alunos
+  layers: [
+    {
+      id: 'waterfall',
+      default: true,
+      label: { pt: 'Cascata 3D de fatias anteriores', en: '3D waterfall of earlier slices', es: 'Cascada 3D de cortes anteriores' },
+      hint: { pt: 'Cópias de x(τ) e h(t−τ) em outros instantes t (passos 3 e 4)', en: 'Copies of x(τ) and h(t−τ) at other instants t (steps 3 and 4)', es: 'Copias de x(τ) y h(t−τ) en otros instantes t (pasos 3 y 4)' }
+    },
+    {
+      id: 'convProductArea',
+      default: true,
+      label: { pt: 'Área do produto x(τ)h(t−τ)', en: 'Product area x(τ)h(t−τ)', es: 'Área del producto x(τ)h(t−τ)' },
+      hint: { pt: 'Região sombreada cuja área é y(t), com as hachuras de Riemann', en: 'Shaded region whose area is y(t), with Riemann hatching', es: 'Región sombreada cuya área es y(t), con el rayado de Riemann' }
+    },
+    {
+      id: 'convOutputTrace',
+      default: true,
+      label: { pt: 'Curva y(t) traçada na parede', en: 'y(t) curve traced on the wall', es: 'Curva y(t) trazada en la pared' },
+      hint: { pt: 'Resultado acumulado até o t atual (passo 4)', en: 'Result accumulated up to the current t (step 4)', es: 'Resultado acumulado hasta el t actual (paso 4)' }
+    },
+    {
+      id: 'convSupportMarkers',
+      default: true,
+      label: { pt: 'Bordas do suporte e limites da integral', en: 'Support edges and integral limits', es: 'Bordes del soporte y límites de la integral' },
+      hint: { pt: 'Tracejados em t − b e t − a, rótulos das bordas e marcas dos limites', en: 'Dashes at t − b and t − a, edge labels and limit ticks', es: 'Trazos en t − b y t − a, etiquetas de los bordes y marcas de los límites' }
+    }
+  ],
+
   // Cena, caderno e galeria vivem em stage-3d.js, notebook.js e ui.js
   renderScene: (scene, dt) => renderConvolutionScene3D(dt),
   notebook: {

@@ -313,8 +313,8 @@ export function latexPiece(piece, arg = '\\tau') {
 /** Trecho refletido: g(-τ) como trecho em τ (coeficientes (-1)^k, λ → -λ, intervalo espelhado). */
 export function reflectPiece(piece) {
   return {
-    a: -piece.b,
-    b: -piece.a,
+    a: -piece.b || 0, // "|| 0" evita -0
+    b: -piece.a || 0,
     poly: piece.poly.map((c, k) => snap(k % 2 ? -c : c)),
     lam: snap(-piece.lam),
     shift: snap(-(piece.shift || 0))
@@ -528,7 +528,8 @@ const samePiece = (p, q) => Math.abs(p.lam - q.lam) < 1e-12 && (p.shift || 0) ==
 const pieceCache = new WeakMap();
 
 /**
- * Trechos não nulos de um sinal: [{ a, b, poly: [c0, c1, ...], lam }] em ordem.
+ * Trechos não nulos de um sinal: [{ a, b, poly: [c0, c1, ...], lam, shift }] em
+ * ordem, com f(τ) = (c0 + c1 τ + ...) e^{lam (τ - shift)} em a < τ < b.
  * null quando o sinal não é polinômio×exponencial por partes (ou tem delta).
  */
 export function fitSignalPieces(fn, expr = '') {

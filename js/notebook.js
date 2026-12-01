@@ -94,6 +94,9 @@ function shiftedInterval(p) {
   return `${left}\\tau${right}`;
 }
 
+/** Fórmula com o argumento trocado, sem parênteses duplos: u((t-τ)-3) → u(t-τ-3). */
+const subst = (expr, arg) => exprToLatex(expr, arg).replace(/\(\((t-\\tau|-\\tau)\)([+-])/g, '($1$2');
+
 /** Sinal com o próprio texto da expressão (como foi digitado / do exemplo). */
 const exprOf = (sig, which) => (which === 'fixed'
   ? (sig.exprFixed || (sig.fixedSym === 'x' ? sig.preset.exprX : sig.preset.exprH))
@@ -114,8 +117,10 @@ function buildNotebookLinesConvolution(sig) {
   const exprM = exprOf(sig, 'moving');
   const an = analyzeConvolution(sig.fnFixed, sig.fnMoving, exprF, exprM, sig.conv);
 
-  const [fA, fB] = sig.supportFixed;
-  const [mA, mB] = sig.supportMoving;
+  // Suportes: das bordas exatas dos trechos quando a análise existe (a varredura
+  // numérica de detectSupportAndRegions arredonda para a grade de 0,05)
+  const [fA, fB] = an ? [an.fixed[0].a, an.fixed[an.fixed.length - 1].b] : sig.supportFixed;
+  const [mA, mB] = an ? [an.moving[0].a, an.moving[an.moving.length - 1].b] : sig.supportMoving;
   const fAStr = fmtNum(fA);
   const fBStr = fmtNum(fB);
   const mAStr = fmtNum(mA);
@@ -183,7 +188,7 @@ function buildNotebookLinesConvolution(sig) {
         `${fSym}(τ) fica parado; só ${mSym} é espelhado em torno do eixo vertical τ = 0.`,
         `${fSym}(τ) queda fijo; solo ${mSym} se refleja respecto al eje vertical τ = 0.`));
     push(L('Argument Inversion (τ → −τ)', 'Inversão do Argumento (τ → −τ)', 'Inversión del Argumento (τ → −τ)'),
-      eqLines(`${mSym}(-\\tau)`, exprToLatex(exprM, '(-\\tau)')),
+      eqLines(`${mSym}(-\\tau)`, subst(exprM, '(-\\tau)')),
       L('Every τ in the formula is replaced by −τ.', 'Cada τ da fórmula é trocado por −τ.', 'Cada τ de la fórmula se sustituye por −τ.'));
     if (an) {
       const refl = an.moving.map(reflectPiece).reverse();
@@ -227,7 +232,7 @@ function buildNotebookLinesConvolution(sig) {
         'Trocar τ por τ − t desliza a cópia espelhada t unidades para a direita (para a esquerda quando t < 0).',
         'Cambiar τ por τ − t desliza la copia reflejada t unidades a la derecha (a la izquierda si t < 0).'));
     push(L('Shifted Kernel', 'Sinal Deslocado', 'Señal Desplazada'),
-      eqLines(`${mSym}(t-\\tau)`, exprToLatex(exprM, '(t-\\tau)')));
+      eqLines(`${mSym}(t-\\tau)`, subst(exprM, '(t-\\tau)')));
     if (an) {
       push(L(`${mSym}(t−τ) Piece by Piece`, `${mSym}(t−τ) Trecho a Trecho`, `${mSym}(t−τ) Tramo a Tramo`),
         `${mSym}(t-\\tau) = ${piecesCases(an.moving, (p) => latexPiece(p, '(t-\\tau)'), shiftedInterval, isEn)}`,
@@ -423,7 +428,7 @@ function buildNotebookLinesConvolution(sig) {
   } else {
     // Sem forma fechada automática: integrando escrito e valor numérico
     push(L('Product in the Integrand', 'Produto no Integrando', 'Producto en el Integrando'),
-      `\\begin{aligned} &${fSym}(\\tau)\\,${mSym}(t-\\tau) \\\\ &= ${wrapSum(exprToLatex(exprF, '\\tau'))}\\cdot ${wrapSum(exprToLatex(exprM, '(t-\\tau)'))} \\end{aligned}`,
+      `\\begin{aligned} &${fSym}(\\tau)\\,${mSym}(t-\\tau) \\\\ &= ${wrapSum(exprToLatex(exprF, '\\tau'))}\\cdot ${wrapSum(subst(exprM, '(t-\\tau)'))} \\end{aligned}`,
       L('Both formulas multiplied, with τ in the first and t − τ in the second.',
         'As duas fórmulas multiplicadas, com τ na primeira e t − τ na segunda.',
         'Las dos fórmulas multiplicadas, con τ en la primera y t − τ en la segunda.'));

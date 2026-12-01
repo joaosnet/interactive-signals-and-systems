@@ -155,9 +155,14 @@ function renderScene(scene, dt) {
   const showSurface = state.step >= 3;
   const cutOk = c.inROC(sc);
   const cutColor = cutOk ? pal.conv : pal.x2;
+  // Camadas deste módulo (botão "Camadas"); polos, zeros e eixos ficam sempre visíveis
+  const showWall = layerOn('laplaceTimeWall');
+  const showRoc = layerOn('laplaceRoc');
+  const showMesh = showSurface && layerOn('laplaceSurface');
+  const showCut = showSurface && layerOn('laplaceCut');
 
   // 1. Parede do fundo: domínio do tempo
-  if (layerOn('grid')) {
+  if (showWall && layerOn('grid')) {
     scene.polygon([
       { x: -S_MAX, y: -1.4, z: Z_WALL }, { x: S_MAX, y: -1.4, z: Z_WALL },
       { x: S_MAX, y: AMP_CLAMP, z: Z_WALL }, { x: -S_MAX, y: AMP_CLAMP, z: Z_WALL }
@@ -182,22 +187,22 @@ function renderScene(scene, dt) {
     }
     flush();
   };
-  if (showSurface) {
+  if (showWall && showSurface) {
     // x(t)·e^{-σt}: é deste sinal que se tira a transformada de Fourier no corte σ
     drawTimeCurve((t) => c.fnTime(t) * Math.exp(-sc * t), cutColor, 1.8 * strokeScale, [4, 3]);
   }
-  drawTimeCurve(c.fnTime, pal.x1, 2.6 * strokeScale, []);
+  if (showWall) drawTimeCurve(c.fnTime, pal.x1, 2.6 * strokeScale, []);
 
   // 2. Piso: plano s com a ROC sombreada
   const rocLo = Math.max(-S_MAX, c.roc.min);
   const rocHi = Math.min(S_MAX, c.roc.max);
-  if (rocHi > rocLo) {
+  if (showRoc && rocHi > rocLo) {
     scene.polygon([
       { x: rocLo, y: 0, z: 0 }, { x: rocHi, y: 0, z: 0 },
       { x: rocHi, y: 0, z: 2 * Z_MID }, { x: rocLo, y: 0, z: 2 * Z_MID }
     ], pal.convFill, null, 0);
   }
-  [c.roc.min, c.roc.max].filter((v) => Number.isFinite(v) && Math.abs(v) <= S_MAX).forEach((edge) => {
+  [c.roc.min, c.roc.max].filter((v) => showRoc && Number.isFinite(v) && Math.abs(v) <= S_MAX).forEach((edge) => {
     scene.line({ x: edge, y: 0, z: 0 }, { x: edge, y: 0, z: 2 * Z_MID }, pal.conv, 1.6 * strokeScale, [5, 4]);
   });
 
@@ -214,7 +219,7 @@ function renderScene(scene, dt) {
   scene.line({ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 2 * Z_MID }, pal.axis, 1.8 * strokeScale);
 
   // 3. Superfície |X(s)| em malha de arame (do fundo para a frente)
-  if (showSurface) {
+  if (showMesh) {
     const N = 32;
     scene.alpha = 0.55;
     for (let j = 0; j <= N; j += 2) {
@@ -237,8 +242,10 @@ function renderScene(scene, dt) {
       scene.polyline(pts, c.inROC(s) ? pal.conv : pal.gridMain, (c.inROC(s) ? 1.3 : 1.0) * strokeScale);
     }
     scene.alpha = 1.0;
+  }
 
-    // 4. Corte em σ: a curva |X(σ + jω)| e a sua "cortina" até o piso
+  // 4. Corte em σ: a curva |X(σ + jω)| e a sua "cortina" até o piso
+  if (showCut) {
     const cutPts = [];
     const M = 160;
     for (let j = 0; j <= M; j++) {
@@ -259,7 +266,7 @@ function renderScene(scene, dt) {
   c.poles.forEach((p) => {
     const base = { x: p.re, y: 0, z: zOf(p.im) };
     if (Math.abs(p.re) > S_MAX || Math.abs(p.im) > W_MAX) return;
-    if (showSurface) scene.line(base, { ...base, y: MAG_CAP * MAG_SCALE }, pal.x2, 1.4 * strokeScale, [3, 3]);
+    if (showMesh) scene.line(base, { ...base, y: MAG_CAP * MAG_SCALE }, pal.x2, 1.4 * strokeScale, [3, 3]);
     scene.cross(base, 6.5 * strokeScale, pal.x2, 2.8 * strokeScale);
   });
 
@@ -270,14 +277,14 @@ function renderScene(scene, dt) {
   scene.labels([
     { slot: 'lbl-tau', latex: '\\sigma', x: S_MAX - 0.3, y: -0.15, z: Z_MID },
     { slot: 'lbl-t', latex: 'j\\omega', x: 0, y: -0.15, z: 2 * Z_MID - 0.2 },
-    { slot: 'lbl-z', latex: '|X(s)|', x: -S_MAX, y: 2.0, z: Z_MID, visible: showSurface },
-    { slot: 'lbl-x1', latex: `x(t) = ${c.latexTime}`, x: xOfT(2.6), y: 1.9, z: Z_WALL },
-    { slot: 'lbl-x2', latex: `x(t)\\,e^{-${num(sc)}t}`.replace('e^{--', 'e^{'), x: xOfT(-1.6), y: 1.3, z: Z_WALL, visible: showSurface && Math.abs(sc) > 1e-9 },
-    { slot: 'lbl-conv', latex: '\\text{ROC}', x: rocCenter, y: 0.05, z: 2 * Z_MID - 1.2, visible: rocHi > rocLo },
+    { slot: 'lbl-z', latex: '|X(s)|', x: -S_MAX, y: 2.0, z: Z_MID, visible: showMesh },
+    { slot: 'lbl-x1', latex: `x(t) = ${c.latexTime}`, x: xOfT(2.6), y: 1.9, z: Z_WALL, visible: showWall },
+    { slot: 'lbl-x2', latex: `x(t)\\,e^{-${num(sc)}t}`.replace('e^{--', 'e^{'), x: xOfT(-1.6), y: 1.3, z: Z_WALL, visible: showWall && showSurface && Math.abs(sc) > 1e-9 },
+    { slot: 'lbl-conv', latex: '\\text{ROC}', x: rocCenter, y: 0.05, z: 2 * Z_MID - 1.2, visible: showRoc && rocHi > rocLo },
     {
       slot: 'lbl-b1',
       latex: Math.abs(sc) < 1e-9 ? 's = j\\omega' : `\\sigma = ${num(sc)}`,
-      x: sc, y: height(c.mag(sc, 0)) + 0.35, z: Z_MID, visible: showSurface
+      x: sc, y: height(c.mag(sc, 0)) + 0.35, z: Z_MID, visible: showCut
     }
   ]);
   scene.livePill(`X(s) = ${c.latexX} \\quad \\text{ROC: } ${c.latexROC}`);
@@ -684,7 +691,8 @@ function laplaceLines(isEn) {
         L('Poles left of the ROC give u(t) terms, poles right of it give −u(−t) terms.', 'Polos à esquerda da ROC dão termos com u(t); à direita, termos com −u(−t).', 'Polos a la izquierda de la ROC dan términos con u(t); a la derecha, términos con −u(−t).'));
     }
     add(L('Transform pair', 'Par de transformada', 'Par de transformada'),
-      `\\begin{aligned} x(t) &= ${timeNum(c)} \\\\ &\\;\\Big\\updownarrow \\\\ X(s) &= ${closedNum(c)} \\\\ \\text{ROC} &: ${c.latexROC} \\end{aligned}`);
+      `\\begin{aligned} x(t) &= ${timeNum(c)} \\\\ X(s) &= ${closedNum(c)} \\end{aligned}`,
+      `ROC: ${c.latexROC.replace(/\\operatorname\{Re\}\\\{s\\\}/g, 'Re{s}')}. ${L('Formula and ROC together identify the signal.', 'Fórmula e ROC, juntas, identificam o sinal.', 'Fórmula y ROC, juntas, identifican la señal.')}`);
   } else if (state.step === 3) {
     const inside = c.inROC(sc);
     add(L(`Vertical cut at σ = ${num(sc)}`, `Corte vertical em σ = ${num(sc)}`, `Corte vertical en σ = ${num(sc)}`),
@@ -1025,6 +1033,28 @@ export const laplaceModule = registerModule({
   i18n: { title: 'modLaplaceTitle', sub: 'modLaplaceSub', stepPrefix: 'stepLaplace', regionsTitle: 'regionsLaplaceTitle' },
   zenLabel: 'X(s)',
   controls: [AUX_SLIDER_ROW],
+  layers: [
+    {
+      id: 'laplaceSurface', default: true,
+      label: { pt: 'Superfície |X(s)|', en: 'Surface |X(s)|', es: 'Superficie |X(s)|' },
+      hint: { pt: 'Malha 3D do módulo e os mastros dos polos (passos 3 e 4)', en: '3D magnitude mesh and the pole masts (steps 3 and 4)', es: 'Malla 3D del módulo y los mástiles de los polos (pasos 3 y 4)' }
+    },
+    {
+      id: 'laplaceCut', default: true,
+      label: { pt: 'Corte em σ (curva e cortina)', en: 'Cut at σ (curve and curtain)', es: 'Corte en σ (curva y cortina)' },
+      hint: { pt: '|X(σ + jω)| sobre a reta vertical do slider; no passo 4, o eixo jω', en: '|X(σ + jω)| along the slider line; in step 4, the jω axis', es: '|X(σ + jω)| sobre la recta del slider; en el paso 4, el eje jω' }
+    },
+    {
+      id: 'laplaceRoc', default: true,
+      label: { pt: 'Região de convergência (ROC)', en: 'Region of convergence (ROC)', es: 'Región de convergencia (ROC)' },
+      hint: { pt: 'Faixa sombreada e bordas tracejadas no plano s', en: 'Shaded strip and dashed edges on the s-plane', es: 'Franja sombreada y bordes discontinuos en el plano s' }
+    },
+    {
+      id: 'laplaceTimeWall', default: true,
+      label: { pt: 'Parede do tempo: x(t) e x(t)·e^(−σt)', en: 'Time wall: x(t) and x(t)·e^(−σt)', es: 'Pared del tiempo: x(t) y x(t)·e^(−σt)' },
+      hint: { pt: 'O sinal e o sinal ponderado na parede do fundo', en: 'The signal and the weighted signal on the back wall', es: 'La señal y la señal ponderada en la pared del fondo' }
+    }
+  ],
   hudTargets: [],          // os sinais vêm dos pares notáveis; não há editor livre
   defaultHudTarget: null,
   defaultSliderValue: 0,

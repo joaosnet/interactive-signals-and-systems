@@ -766,7 +766,7 @@ function partialLines(d, t, N, w) {
         ? t(`Terms at Ω = Ω₀ = ${num(at)}:`, `Termos em Ω = Ω₀ = ${num(at)}:`, `Términos en Ω = Ω₀ = ${num(at)}:`)
         : t(`Terms at the probe Ω = ${num(at)} (set in step 4):`, `Termos na sonda Ω = ${num(at)} (ajustada no passo 4):`, `Términos en la sonda Ω = ${num(at)} (ajustada en el paso 4):`),
       latex: rows.length ? aligned(rows) : `x[n] = 0 \\text{ for } |n| \\le ${N}`,
-      note: t('Each term is x[n]·e^{−jΩn} = x[n]cos(Ωn) − j·x[n]sin(Ωn); the sum grows by pairs n, −n.', 'Cada termo é x[n]·e^{−jΩn} = x[n]cos(Ωn) − j·x[n]sen(Ωn); a soma cresce aos pares n, −n.', 'Cada término es x[n]·e^{−jΩn} = x[n]cos(Ωn) − j·x[n]sen(Ωn); la suma crece por pares n, −n.')
+      note: t('Each term is x[n]·e^{−jΩn} = x[n]cos(Ωn) − j·x[n]sin(Ωn); terms enter in the order n = 0, 1, −1, 2, −2, …', 'Cada termo é x[n]·e^{−jΩn} = x[n]cos(Ωn) − j·x[n]sen(Ωn); os termos entram na ordem n = 0, 1, −1, 2, −2, …', 'Cada término es x[n]·e^{−jΩn} = x[n]cos(Ωn) − j·x[n]sen(Ωn); los términos entran en el orden n = 0, 1, −1, 2, −2, …')
     },
     {
       label: t('Add them up:', 'Somando:', 'Sumando:'),
@@ -789,7 +789,7 @@ function partialLines(d, t, N, w) {
       },
       {
         label: t('Dirichlet sum of the cosines:', 'Soma de Dirichlet dos cossenos:', 'Suma de Dirichlet de los cosenos:'),
-        latex: `= N + \\tfrac12 + \\tfrac12\\,\\frac{\\sin(${2 * N + 1}\\cdot ${num(p)})}{\\sin(${num(p)})} = ${num(N + 0.5 + 0.5 * big, 3)}`,
+        latex: `= ${N} + \\tfrac12 + \\tfrac12\\,\\frac{\\sin(${2 * N + 1}\\cdot ${num(p)})}{\\sin(${num(p)})} = ${num(N + 0.5 + 0.5 * big, 3)}`,
         note: t('The first piece grows like N while the second stays bounded: the peak height diverges and becomes an impulse of area π.', 'A primeira parte cresce como N e a segunda fica limitada: a altura do pico diverge e vira um impulso de área π.', 'La primera parte crece como N y la segunda queda acotada: la altura del pico diverge y se vuelve un impulso de área π.')
       }
     );
@@ -798,7 +798,7 @@ function partialLines(d, t, N, w) {
     lines.push({
       label: t('Finite support:', 'Suporte finito:', 'Soporte finito:'),
       latex: N >= reach
-        ? aligned([`x[n] = 0 \\text{ ${t('for', 'para', 'para')} } |n| > ${reach}`, `N = ${N} \\ge ${reach} \\implies X_{${N}} = X`])
+        ? aligned([`&x[n] = 0 \\text{ ${t('for', 'para', 'para')} } |n| > ${reach}`, `&N = ${N} \\ge ${reach} \\implies X_{${N}} = X`])
         : `N = ${N} < ${reach}: \\; X_{${N}} \\ne X`,
       note: N >= reach
         ? t('All nonzero samples are already inside the sum: the partial sum is the exact DTFT.', 'Todas as amostras não nulas já estão na soma: a soma parcial é a DTFT exata.', 'Todas las muestras no nulas ya están en la suma: la suma parcial es la DTFT exacta.')
@@ -1254,7 +1254,7 @@ const notebook = {
         {
           label: t('Through an LTI filter H:', 'Passando por um filtro LTI H:', 'Pasando por un filtro LTI H:'),
           latex: `y[n] = |H(e^{j${num(w0)}})|\\cos\\big(${num(w0)}n + \\angle H(e^{j${num(w0)}})\\big)`,
-          note: t('Y = H·X keeps only the values of H at ±Ω₀ (H real-coefficient ⇒ H(e^{−jΩ₀}) = H*(e^{jΩ₀})).', 'Y = H·X só guarda os valores de H em ±Ω₀ (coeficientes reais ⇒ H(e^{−jΩ₀}) = H*(e^{jΩ₀})).', 'Y = H·X solo guarda los valores de H en ±Ω₀ (coeficientes reales ⇒ H(e^{−jΩ₀}) = H*(e^{jΩ₀})).')
+          note: t('Y = H·X keeps only the values of H at ±Ω₀ (real h[n] ⇒ H(e^{−jΩ₀}) = H*(e^{jΩ₀})).', 'Y = H·X só guarda os valores de H em ±Ω₀ (h[n] real ⇒ H(e^{−jΩ₀}) = H*(e^{jΩ₀})).', 'Y = H·X solo guarda los valores de H en ±Ω₀ (h[n] real ⇒ H(e^{−jΩ₀}) = H*(e^{jΩ₀})).')
         },
         {
           label: t('Properties:', 'Propriedades:', 'Propiedades:'),
@@ -1299,8 +1299,8 @@ const notebook = {
       {
         label: t('Filter type (gain at Ω = 0 vs. Ω = π):', 'Tipo de filtro (ganho em Ω = 0 vs. Ω = π):', 'Tipo de filtro (ganancia en Ω = 0 vs. Ω = π):'),
         latex: aligned([
-          `|X(e^{j0})| = ${num(d.mag(0), 3)}, \\quad |X(e^{j\\pi})| = ${num(d.mag(Math.PI), 3)}`,
-          `\\implies \\textbf{${filterLabel(d, isEn)}}`
+          `&|X(e^{j0})| = ${num(d.mag(0), 3)}, \\quad |X(e^{j\\pi})| = ${num(d.mag(Math.PI), 3)}`,
+          `&\\implies \\textbf{${filterLabel(d, isEn)}}`
         ])
       },
       {

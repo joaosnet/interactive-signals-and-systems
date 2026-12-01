@@ -173,9 +173,15 @@ function renderScene(scene, dt) {
   const showSurface = state.step >= 3;
   const cutOk = c.inROC(rc);
   const cutColor = cutOk ? pal.conv : pal.x2;
+  // Camadas deste módulo (botão "Camadas"); polos, zeros e eixos ficam sempre visíveis
+  const showStems = layerOn('zStems');
+  const showRoc = layerOn('zRoc');
+  const showUnit = layerOn('zUnitCircle');
+  const showMesh = showSurface && layerOn('zSurface');
+  const showCut = showSurface && layerOn('zCut');
 
   // 1. Parede do fundo: domínio do tempo discreto
-  if (layerOn('grid')) {
+  if (showStems && layerOn('grid')) {
     scene.polygon([
       { x: -WALL_HALF - 0.3, y: AMP_MIN, z: Z_WALL }, { x: WALL_HALF + 0.3, y: AMP_MIN, z: Z_WALL },
       { x: WALL_HALF + 0.3, y: AMP_MAX, z: Z_WALL }, { x: -WALL_HALF - 0.3, y: AMP_MAX, z: Z_WALL }
@@ -200,22 +206,22 @@ function renderScene(scene, dt) {
       }
     }
   };
-  if (showSurface && Math.abs(rc - 1) > 1e-9) {
+  if (showStems && showSurface && Math.abs(rc - 1) > 1e-9) {
     // x[n]·r^{-n}: é desta sequência que se tira a DTFT no corte |z| = r
     drawStems((n) => c.fnSeq(n) * rc ** -n, cutColor, 1.5 * strokeScale, 2.6 * strokeScale, 0.13);
   }
-  drawStems(c.fnSeq, pal.x1, 2.4 * strokeScale, 3.6 * strokeScale, 0);
+  if (showStems) drawStems(c.fnSeq, pal.x1, 2.4 * strokeScale, 3.6 * strokeScale, 0);
 
   // 2. Piso: plano z com a ROC (anel) sombreada
   const rocLo = Math.max(0, c.roc.min);
   const rocHi = Math.min(R_MAX, c.roc.max);
-  if (rocHi > rocLo) {
+  if (showRoc && rocHi > rocLo) {
     const ring = circlePts(rocHi);
     // Anel = círculo externo + círculo interno percorrido ao contrário (deixa o furo)
     if (rocLo > 1e-9) ring.push(...circlePts(rocLo).reverse());
     scene.polygon(ring, pal.convFill, null, 0);
   }
-  [c.roc.min, c.roc.max].filter((v) => Number.isFinite(v) && v > 1e-9 && v <= R_MAX).forEach((edge) => {
+  [c.roc.min, c.roc.max].filter((v) => showRoc && Number.isFinite(v) && v > 1e-9 && v <= R_MAX).forEach((edge) => {
     scene.polyline(circlePts(edge), pal.conv, 1.6 * strokeScale, [5, 4]);
   });
 
@@ -234,10 +240,10 @@ function renderScene(scene, dt) {
   scene.line(floorPt(-R_MAX, 0), floorPt(R_MAX, 0), pal.axis, 1.6 * strokeScale);
   scene.line(floorPt(0, -R_MAX), floorPt(0, R_MAX), pal.axis, 1.6 * strokeScale);
   // Círculo unitário: a "fronteira" da estabilidade
-  scene.polyline(circlePts(1), pal.axis, 2.0 * strokeScale);
+  if (showUnit) scene.polyline(circlePts(1), pal.axis, 2.0 * strokeScale);
 
   // 3. Superfície |X(z)| em malha polar
-  if (showSurface) {
+  if (showMesh) {
     scene.alpha = 0.5;
     for (let k = 0; k < 24; k++) {
       const omega = (k / 24) * 2 * Math.PI;
@@ -258,8 +264,10 @@ function renderScene(scene, dt) {
       scene.polyline(pts, c.inROC(r) ? pal.conv : pal.gridMain, (c.inROC(r) ? 1.3 : 1.0) * strokeScale);
     }
     scene.alpha = 1.0;
+  }
 
-    // 4. Corte em |z| = r: a curva |X(r·e^{jΩ})| enrolada no cilindro e a sua "cortina"
+  // 4. Corte em |z| = r: a curva |X(r·e^{jΩ})| enrolada no cilindro e a sua "cortina"
+  if (showCut) {
     const M = 180;
     const cutPts = [];
     for (let i = 0; i <= M; i++) {
@@ -282,7 +290,7 @@ function renderScene(scene, dt) {
   c.poles.forEach((p) => {
     if (Math.hypot(p.re, p.im) > R_MAX) return;
     const base = floorPt(p.re, p.im);
-    if (showSurface) scene.line(base, { ...base, y: MAG_CAP * MAG_SCALE }, pal.x2, 1.4 * strokeScale, [3, 3]);
+    if (showMesh) scene.line(base, { ...base, y: MAG_CAP * MAG_SCALE }, pal.x2, 1.4 * strokeScale, [3, 3]);
     scene.cross(base, 6.5 * strokeScale, pal.x2, 2.8 * strokeScale);
   });
 
@@ -297,12 +305,12 @@ function renderScene(scene, dt) {
   scene.labels([
     { slot: 'lbl-tau', latex: '\\operatorname{Re}\\{z\\}', ...floorPt(R_MAX + 0.15, 0, -0.15) },
     { slot: 'lbl-t', latex: '\\operatorname{Im}\\{z\\}', ...floorPt(0, R_MAX + 0.1, -0.15) },
-    { slot: 'lbl-z', latex: '|X(z)|', ...floorPt(-R_MAX, 0, 2.0), visible: showSurface },
-    { slot: 'lbl-x1', latex: `x[n] = ${c.latexTime}`, x: xOfN(7), y: 2.0, z: Z_WALL },
-    { slot: 'lbl-x2', latex: `x[n]\\,${num(rc)}^{-n}`, x: xOfN(-3.5), y: 1.5, z: Z_WALL, visible: showSurface && !onUnit },
-    { slot: 'lbl-conv', latex: '\\text{ROC}', ...rocLabel, visible: rocHi > rocLo },
-    { slot: 'lbl-b1', latex: onUnit ? 'z = e^{j\\Omega}' : `|z| = ${num(rc)}`, ...cutLabel, visible: showSurface },
-    { slot: 'lbl-b2', latex: '|z| = 1', ...unitLabel, visible: !(showSurface && Math.abs(rc - 1) < 0.15) }
+    { slot: 'lbl-z', latex: '|X(z)|', ...floorPt(-R_MAX, 0, 2.0), visible: showMesh },
+    { slot: 'lbl-x1', latex: `x[n] = ${c.latexTime}`, x: xOfN(7), y: 2.0, z: Z_WALL, visible: showStems },
+    { slot: 'lbl-x2', latex: `x[n]\\,${num(rc)}^{-n}`, x: xOfN(-3.5), y: 1.5, z: Z_WALL, visible: showStems && showSurface && !onUnit },
+    { slot: 'lbl-conv', latex: '\\text{ROC}', ...rocLabel, visible: showRoc && rocHi > rocLo },
+    { slot: 'lbl-b1', latex: onUnit ? 'z = e^{j\\Omega}' : `|z| = ${num(rc)}`, ...cutLabel, visible: showCut },
+    { slot: 'lbl-b2', latex: '|z| = 1', ...unitLabel, visible: showUnit && !(showCut && Math.abs(rc - 1) < 0.15) }
   ]);
   scene.livePill(`X(z) = ${c.latexX} \\quad \\text{ROC: } ${c.latexROC}`);
 }
@@ -649,9 +657,9 @@ function substZ(c, r) {
       const q = rhoOf(c);
       const rc = q * Math.cos(w0);
       const den = r * r - 2 * rc * r + q * q;
-      const top = c.presetKey.endsWith('cos') ? `${rr}(${rr} - ${pv(rc)})` : `${num(q * Math.sin(w0))}\\cdot ${rr}`;
+      const top = c.presetKey.endsWith('cos') ? `${rr}(${rr} - ${pv(rc, 3)})` : `${num(q * Math.sin(w0))}\\cdot ${rr}`;
       const topV = c.presetKey.endsWith('cos') ? r * (r - rc) : q * Math.sin(w0) * r;
-      return `\\begin{aligned} X(${rr}) &= \\frac{${top}}{${rr}^2 - ${pv(2 * rc)}\\cdot ${rr} + ${num(q * q)}} \\\\ &= \\frac{${num(topV, 3)}}{${num(den, 4)}} = ${res} \\end{aligned}`;
+      return `\\begin{aligned} X(${rr}) &= \\frac{${top}}{${rr}^2 - ${pv(2 * rc, 3)}\\cdot ${rr} + ${num(q * q, 3)}} \\\\ &= \\frac{${num(topV, 3)}}{${num(den, 4)}} = ${res} \\end{aligned}`;
     }
     default: return null;
   }
@@ -798,7 +806,7 @@ function zLines(isEn) {
         L('In the z-plane the ROC edges are circles, so what matters is |p|, not Re{p}.', 'No plano z as bordas da ROC são círculos, então o que importa é |p|, não Re{p}.', 'En el plano z los bordes de la ROC son círculos, así que lo que importa es |p|, no Re{p}.'));
     }
     add(L('Region of convergence', 'Região de convergência', 'Región de convergencia'), c.latexROC,
-      L('A ring centered at the origin that never contains a pole.', 'Um anel centrado na origem que nunca contém polo.', 'Un anillo centrado en el origen que nunca contiene polos.'));
+      L('A ring centered at the origin (a disk or the outside of a circle are limiting cases) that never contains a pole.', 'Um anel centrado na origem (disco e exterior de círculo são casos-limite) que nunca contém polo.', 'Un anillo centrado en el origen (disco y exterior de un círculo son casos límite) que nunca contiene polos.'));
     add(L('Why this ROC', 'Por que essa ROC', 'Por qué esta ROC'), {
       causal: L('\\text{right-sided} \\implies |z| > \\max_k |p_k|', '\\text{lateral direita} \\implies |z| > \\max_k |p_k|', '\\text{lateral derecha} \\implies |z| > \\max_k |p_k|'),
       anticausal: L('\\text{left-sided} \\implies |z| < \\min_k |p_k|', '\\text{lateral esquerda} \\implies |z| < \\min_k |p_k|', '\\text{lateral izquierda} \\implies |z| < \\min_k |p_k|'),
@@ -821,7 +829,8 @@ function zLines(isEn) {
         L('Poles inside the ROC hole give pⁿu[n] terms; poles outside give −pⁿu[−n−1] terms. The arrow marks n = 0.', 'Polos dentro do furo da ROC dão termos pⁿu[n]; polos fora dão termos −pⁿu[−n−1]. A seta marca n = 0.', 'Polos dentro del hueco de la ROC dan términos pⁿu[n]; polos fuera dan términos −pⁿu[−n−1]. La flecha marca n = 0.'));
     }
     add(L('Transform pair', 'Par de transformada', 'Par de transformada'),
-      `\\begin{aligned} x[n] &= ${c.latexTime} \\\\ &\\;\\Big\\updownarrow \\\\ X(z) &= ${c.latexX} \\\\ \\text{ROC} &: ${c.latexROC} \\end{aligned}`);
+      `\\begin{aligned} x[n] &= ${c.latexTime} \\\\ X(z) &= ${c.latexX} \\end{aligned}`,
+      `ROC: ${c.latexROC.replace('\\forall\\, z', L('all z', 'todo z', 'todo z'))}. ${L('Formula and ROC together identify the sequence.', 'Fórmula e ROC, juntas, identificam a sequência.', 'Fórmula y ROC, juntas, identifican la secuencia.')}`);
   } else if (state.step === 3) {
     const inside = c.inROC(rc);
     const rr = num(rc);
@@ -1056,6 +1065,33 @@ export const zModule = registerModule({
   i18n: { title: 'modZTitle', sub: 'modZSub', stepPrefix: 'stepZ', regionsTitle: 'regionsZTitle' },
   zenLabel: 'X(z)',
   controls: [AUX_SLIDER_ROW],
+  layers: [
+    {
+      id: 'zSurface', default: true,
+      label: { pt: 'Superfície |X(z)|', en: 'Surface |X(z)|', es: 'Superficie |X(z)|' },
+      hint: { pt: 'Malha polar do módulo e os mastros dos polos (passos 3 e 4)', en: 'Polar magnitude mesh and the pole masts (steps 3 and 4)', es: 'Malla polar del módulo y los mástiles de los polos (pasos 3 y 4)' }
+    },
+    {
+      id: 'zCut', default: true,
+      label: { pt: 'Corte em |z| = r (curva e cortina)', en: 'Cut at |z| = r (curve and curtain)', es: 'Corte en |z| = r (curva y cortina)' },
+      hint: { pt: '|X(r·e^(jΩ))| no círculo do slider; no passo 4, o círculo unitário', en: '|X(r·e^(jΩ))| on the slider circle; in step 4, the unit circle', es: '|X(r·e^(jΩ))| en el círculo del slider; en el paso 4, el círculo unitario' }
+    },
+    {
+      id: 'zRoc', default: true,
+      label: { pt: 'Região de convergência (ROC)', en: 'Region of convergence (ROC)', es: 'Región de convergencia (ROC)' },
+      hint: { pt: 'Anel sombreado e bordas tracejadas no plano z', en: 'Shaded ring and dashed edges on the z-plane', es: 'Anillo sombreado y bordes discontinuos en el plano z' }
+    },
+    {
+      id: 'zUnitCircle', default: true,
+      label: { pt: 'Círculo unitário |z| = 1', en: 'Unit circle |z| = 1', es: 'Círculo unitario |z| = 1' },
+      hint: { pt: 'A fronteira da estabilidade e da DTFT', en: 'The boundary of stability and of the DTFT', es: 'La frontera de la estabilidad y de la DTFT' }
+    },
+    {
+      id: 'zStems', default: true,
+      label: { pt: 'Parede do tempo: x[n] e x[n]·r^(−n)', en: 'Time wall: x[n] and x[n]·r^(−n)', es: 'Pared del tiempo: x[n] y x[n]·r^(−n)' },
+      hint: { pt: 'As hastes da sequência e da sequência ponderada', en: 'The stems of the sequence and of the weighted sequence', es: 'Las varillas de la secuencia y de la secuencia ponderada' }
+    }
+  ],
   hudTargets: [],          // as sequências vêm dos pares notáveis; não há editor livre
   defaultHudTarget: null,
   defaultSliderValue: 0,
