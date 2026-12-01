@@ -13,9 +13,15 @@ import { recomputeFourier } from '../modules/fourier.js';
 import { selectCTFTPreset, renderPresetGallery } from '../ui.js';
 import { syncInputsWithPreset, openSignalHUD } from './hud.js';
 import { loc, tx, pick } from '../lang.js';
+import { proposeButtonHtml, proposePreset } from './proposal.js';
 
 // Selo dos exemplos que vêm do Acervo (notas do Obsidian), com o aviso de solução não revisada.
 function acervoBadge(p) {
+  if (p.isCommunity) {
+    const label = pick({ pt: 'Da comunidade', en: 'Community', es: 'De la comunidad' });
+    const hint = pick({ pt: 'Proposta ainda não revisada; abre a discussão no GitHub', en: 'Unreviewed proposal; opens the GitHub discussion', es: 'Propuesta aún no revisada; abre la discusión en GitHub' });
+    return `<a class="community-link text-[8px] px-1 rounded bg-violet-500/15 text-violet-400 font-bold" href="${esc(p.issueUrl)}" target="_blank" rel="noopener" title="${esc(hint)}">${esc(label)} ${esc(p.subtitle)}</a>`;
+  }
   if (!p.isAcervo) return '';
   const review = p.status !== 'revisado'
     ? `<span class="text-[8px] px-1 rounded bg-amber-500/15 text-amber-400 font-bold" title="${esc(pick({ pt: 'Solução ainda não revisada', en: 'Solution not reviewed yet', es: 'Solución aún no revisada' }))}">${esc(pick({ pt: 'a revisar', en: 'to review', es: 'por revisar' }))}</span>`
@@ -58,7 +64,8 @@ export function renderCTFTGallery(gallery, isEn) {
   const allCTFT = [
     ...Object.values(BUILTIN_CTFT_PRESETS),
     ...(state.ctftCustomPresets || []).map(cp => ({ ...cp, isCustom: true })),
-    ...(state.acervoPresets?.ctft || [])
+    ...(state.acervoPresets?.ctft || []),
+    ...(state.communityPresets?.ctft || [])
   ];
   allCTFT.forEach(p => {
     const isActive = state.ctftPresetKey === p.id;
@@ -73,7 +80,7 @@ export function renderCTFTGallery(gallery, isEn) {
         <div class="flex items-center gap-1">
           ${acervoBadge(p)}
           <span class="text-[9px] font-mono-code font-semibold" style="color: var(--c-conv)">CTFT</span>
-          ${p.isCustom ? `<button type="button" class="del-preset text-[10px] px-1 rounded hover:bg-red-500/20 text-rose-400" aria-label="${dict.delPreset}">✕</button>` : ''}
+          ${p.isCustom ? proposeButtonHtml() : ''}${p.isCustom ? `<button type="button" class="del-preset text-[10px] px-1 rounded hover:bg-red-500/20 text-rose-400" aria-label="${dict.delPreset}">✕</button>` : ''}
         </div>
       </div>
       <div class="text-[10px] text-mut truncate">${esc(pSub)}</div>
@@ -87,8 +94,12 @@ export function renderCTFTGallery(gallery, isEn) {
       renderMath(mathPreview, previewLatex, false);
     }
     card.addEventListener('click', (e) => {
-      if (e.target.closest('.del-preset')) return;
+      if (e.target.closest('.del-preset') || e.target.closest('.propose-preset') || e.target.closest('.community-link')) return;
       selectCTFTPreset(p.id);
+    });
+    card.querySelector('.propose-preset')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      proposePreset(p, 'ctft', e.currentTarget);
     });
     const delBtn = card.querySelector('.del-preset');
     if (delBtn) {
@@ -134,7 +145,8 @@ export function renderFourierGallery(gallery, isEn) {
   const allFourier = [
     ...Object.values(BUILTIN_FOURIER_PRESETS),
     ...(state.fourierCustomPresets || []).map(cp => ({ ...cp, isCustom: true })),
-    ...(state.acervoPresets?.fourier || [])
+    ...(state.acervoPresets?.fourier || []),
+    ...(state.communityPresets?.fourier || [])
   ];
 
   allFourier.forEach(p => {
@@ -150,7 +162,7 @@ export function renderFourierGallery(gallery, isEn) {
         <div class="flex items-center gap-1">
           ${acervoBadge(p)}
           <span class="text-[9px] font-mono-code font-semibold" style="color: var(--c-x1)">T₀=${esc(p.T0)}</span>
-          ${p.isCustom ? `<button type="button" class="del-preset text-[10px] px-1 rounded hover:bg-red-500/20 text-rose-400" aria-label="${dict.delPreset}">✕</button>` : ''}
+          ${p.isCustom ? proposeButtonHtml() : ''}${p.isCustom ? `<button type="button" class="del-preset text-[10px] px-1 rounded hover:bg-red-500/20 text-rose-400" aria-label="${dict.delPreset}">✕</button>` : ''}
         </div>
       </div>
       <div class="text-[10px] text-mut truncate">${esc(pSub)}</div>
@@ -162,7 +174,7 @@ export function renderFourierGallery(gallery, isEn) {
     }
 
     card.addEventListener('click', (e) => {
-      if (e.target.closest('.del-preset')) return;
+      if (e.target.closest('.del-preset') || e.target.closest('.propose-preset') || e.target.closest('.community-link')) return;
       state.fourierPresetKey = p.id;
       state.fourierExpr = p.expr;
       state.fourierT0 = p.T0;
@@ -175,6 +187,10 @@ export function renderFourierGallery(gallery, isEn) {
       updateAudioSynth();
     });
 
+    card.querySelector('.propose-preset')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      proposePreset(p, 'fourier', e.currentTarget);
+    });
     const delBtn = card.querySelector('.del-preset');
     if (delBtn) {
       delBtn.addEventListener('click', (e) => {
@@ -247,7 +263,8 @@ export function renderConvolutionGallery(gallery, isEn) {
   const allPresets = [
     ...Object.values(BUILTIN_CONV_PRESETS),
     ...(state.customPresets || []).map(cp => ({ ...cp, isCustom: true })),
-    ...(state.acervoPresets?.convolution || [])
+    ...(state.acervoPresets?.convolution || []),
+    ...(state.communityPresets?.convolution || [])
   ];
 
   allPresets.forEach(p => {
@@ -261,7 +278,7 @@ export function renderConvolutionGallery(gallery, isEn) {
       <div class="flex items-center justify-between gap-1">
         <span class="text-[11px] font-bold truncate">${esc(bTitle)}</span>
         ${acervoBadge(p)}
-        ${p.isCustom ? `<button type="button" class="del-preset text-[10px] px-1 rounded hover:bg-red-500/20 text-rose-400" aria-label="${dict.delPreset}">✕</button>` : ''}
+        ${p.isCustom ? proposeButtonHtml() : ''}${p.isCustom ? `<button type="button" class="del-preset text-[10px] px-1 rounded hover:bg-red-500/20 text-rose-400" aria-label="${dict.delPreset}">✕</button>` : ''}
       </div>
       <div class="text-[10px] text-mut truncate">${esc(bSub)}</div>
       <div class="preset-math text-[10px] pt-0.5 truncate"></div>
@@ -273,7 +290,7 @@ export function renderConvolutionGallery(gallery, isEn) {
     }
 
     card.addEventListener('click', (e) => {
-      if (e.target.closest('.del-preset')) return;
+      if (e.target.closest('.del-preset') || e.target.closest('.propose-preset') || e.target.closest('.community-link')) return;
       state.presetKey = p.id;
       state.exprX = p.exprX;
       state.exprH = p.exprH;
@@ -283,6 +300,10 @@ export function renderConvolutionGallery(gallery, isEn) {
       updateScene3D();
     });
 
+    card.querySelector('.propose-preset')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      proposePreset(p, 'convolution', e.currentTarget);
+    });
     const delBtn = card.querySelector('.del-preset');
     if (delBtn) {
       delBtn.addEventListener('click', (e) => {

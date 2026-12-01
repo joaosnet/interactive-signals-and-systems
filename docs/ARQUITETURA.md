@@ -167,3 +167,18 @@ Notas `sim-*` não aparecem duas vezes na galeria: o exemplo embutido continua
 vindo do código, e `tests/acervo.test.js` garante que nota e código têm as
 mesmas entradas. Toda nota de convolução com `resposta` por região é conferida
 contra a integral numérica.
+
+### Propostas da comunidade
+
+Quem salva um exemplo próprio vê o botão "↗ Propor ao acervo" no card. A nota
+(`presetToNote` em `js/acervo-core.js`) vai ao GitHub como issue com o rótulo
+`proposta-acervo`: pelo Worker (`worker/`, tipo `acervo`) quando
+`FEEDBACK_ENDPOINT` está preenchido, ou pelo formulário
+`.github/ISSUE_TEMPLATE/acervo.yml`. As issues abertas aparecem nas galerias
+com o selo "Da comunidade" (`loadCommunity` em `js/acervo.js`, API pública do
+GitHub, só expressões que passam no validador do editor). Para aceitar uma:
+
+```powershell
+node scripts/aprovar-proposta.mjs 12 "G:\Meu Drive\2026_obsidian\10_UFPA\Sinais e Sistemas\Acervo"
+node scripts/acervo-sync.mjs "G:\Meu Drive\2026_obsidian\10_UFPA\Sinais e Sistemas\Acervo"
+```

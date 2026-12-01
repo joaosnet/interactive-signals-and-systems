@@ -327,3 +327,67 @@ export function regionPredicate(quando, evalExpr) {
     return true;
   };
 }
+
+// ---- Propostas de usuários (issues "proposta-acervo") ----
+
+export const PROPOSTA_LABEL = 'proposta-acervo';
+const SIM_PARA_ACERVO = { convolution: 'convolucao', fourier: 'fourier', ctft: 'ctft' };
+
+const yq = (v) => `"${String(v ?? '').replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/[\r\n]+/g, ' ')}"`;
+
+/**
+ * Nota do Acervo pronta para virar proposta, a partir de um preset salvo no
+ * navegador. `stamp` deixa o id único (padrão: data e hora de agora).
+ */
+export function presetToNote(preset, simModule, { title = '', stamp = '' } = {}) {
+  const modulo = SIM_PARA_ACERVO[simModule];
+  if (!modulo || !preset) return '';
+  const when = stamp || new Date().toISOString().replace(/\D/g, '').slice(0, 14);
+  const id = `prop-${modulo}-${when}`;
+  const name = String(title || preset.shortTitle || preset.title || 'Exemplo proposto').slice(0, 80);
+  const lines = [
+    '---',
+    `id: ${id}`,
+    'tipo: exemplo',
+    `modulo: ${modulo}`,
+    'origem: "Proposta de usuário pelo site"',
+    'status: proposta-usuario',
+    'publico: sim',
+    `titulo: ${yq(name)}`
+  ];
+  if (simModule === 'convolution') lines.push(`x: ${yq(preset.exprX)}`, `h: ${yq(preset.exprH)}`);
+  else if (simModule === 'fourier') lines.push(`x: ${yq(preset.expr)}`, `T0: ${Number(preset.T0)}`, `N: ${Number(preset.N) || 7}`);
+  else lines.push(`x: ${yq(preset.expr)}`);
+  lines.push('tags: [proposta]', '---', '', `# ${name}`, '', 'Descreva aqui o que este exemplo mostra.', '');
+  return lines.join('\n');
+}
+
+/** Extrai a nota (bloco ```markdown com propriedades) do corpo de uma issue. */
+export function noteFromIssueBody(body) {
+  // O Worker neutraliza "<", "@" e "#número" no texto da issue; aqui voltam ao normal.
+  const src = String(body ?? '').replace(/\r\n?/g, '\n').replace(/\u200b/g, '').replace(/&lt;/g, '<');
+  const fence = /```(?:markdown|md)?\n(---\n[\s\S]*?\n---[\s\S]*?)\n```/.exec(src);
+  if (fence) return fence[1];
+  const bare = /(^|\n)(---\nid:[\s\S]*?\n---(\n[\s\S]*)?)$/.exec(src);
+  return bare ? bare[2] : '';
+}
+
+/** Presets "Da comunidade" a partir das issues abertas com o rótulo de proposta. */
+export function communityPresets(issues) {
+  const out = { convolution: [], fourier: [], ctft: [] };
+  for (const issue of Array.isArray(issues) ? issues : []) {
+    if (!issue || issue.pull_request) continue;
+    const text = noteFromIssueBody(issue.body);
+    if (!text) continue;
+    const note = parseNote(text);
+    note.props.status = 'proposta-usuario';
+    const p = noteToPreset(note);
+    if (!p) continue;
+    p.id = `comunidade:${issue.number}`;
+    p.isCommunity = true;
+    p.issueUrl = String(issue.html_url || '');
+    p.subtitle = `#${issue.number}`;
+    out[p.module].push(p);
+  }
+  return out;
+}

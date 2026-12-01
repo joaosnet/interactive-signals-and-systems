@@ -1,0 +1,20 @@
+name: Propor exemplo ao Acervo
+description: Sugira um exemplo de sinal para entrar no Acervo de Sinais e Sistemas.
+title: "[Acervo] "
+labels: ["proposta-acervo"]
+body:
+  - type: textarea
+    id: nota
+    attributes:
+      label: Nota proposta
+      description: O site preenche isto quando você usa "Propor ao acervo". Pode mudar o título e a explicação.
+      render: markdown
+    validations:
+      required: true
+  - type: textarea
+    id: contexto
+    attributes:
+      label: Onde você estava
+      description: Preenchido pelo site. Pode deixar em branco.
+    validations:
+      required: false

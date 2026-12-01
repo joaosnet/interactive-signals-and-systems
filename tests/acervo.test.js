@@ -195,3 +195,45 @@ test('Acervo: a conferência numérica aceita a resposta certa e pega a errada',
   const wrong = { ...props, resposta: [{ quando: '0 <= t <= 3', y: '1 - e^(-2*t)' }] };
   assert.ok(maxConvError(wrong) > 0.1);
 });
+
+test('Proposta: preset salvo vira nota válida, passa pelo Worker e volta como exemplo da comunidade', async () => {
+  const { presetToNote, communityPresets, noteFromIssueBody } = await import('../js/acervo-core.js');
+  const { buildIssue } = await import('../worker/src/index.js');
+  const { buildProposalPayload, buildProposalUrl, PROPOSAL } = await import('../js/feedback-core.js');
+  const preset = { exprX: 'u(t)-u(t-2)', exprH: 'e^(-t)*u(t)', shortTitle: 'Pulso @ruído #1' };
+  const note = presetToNote(preset, 'convolution', { stamp: '20261201120000' });
+  const { props } = parseNote(note);
+  assert.deepEqual(validateNote(props, 'convolucao/prop-convolucao-20261201120000.md'), []);
+  assert.equal(props.status, 'proposta-usuario');
+
+  const issue = buildIssue(buildProposalPayload({ note, context: '- Módulo: convolution' }));
+  assert.deepEqual(issue.labels, [PROPOSAL.label]);
+  assert.match(issue.title, /^\[Acervo\] Pulso/);
+  assert.equal(noteFromIssueBody(issue.body).trim(), note.trim());
+
+  const got = communityPresets([{ number: 12, body: issue.body, html_url: 'https://github.com/x/y/issues/12' }]).convolution;
+  assert.equal(got.length, 1);
+  assert.equal(got[0].id, 'comunidade:12');
+  assert.equal(got[0].exprX, preset.exprX);
+  assert.equal(got[0].exprH, preset.exprH);
+  assert.ok(got[0].isCommunity);
+
+  const url = new URL(buildProposalUrl({ note, context: '' }));
+  assert.equal(url.searchParams.get('template'), 'acervo.yml');
+  assert.equal(url.searchParams.get('nota'), note);
+});
+
+test('Proposta: pull requests e issues sem nota são ignorados', async () => {
+  const { communityPresets } = await import('../js/acervo-core.js');
+  const out = communityPresets([{ number: 1, body: 'só texto' }, { number: 2, pull_request: {}, body: NOTA }, null]);
+  assert.equal(out.convolution.length + out.fourier.length + out.ctft.length, 0);
+});
+
+test('Proposta aprovada: status vira revisado e o resto da nota fica igual', async () => {
+  const { approveNoteText } = await import('../scripts/aprovar-proposta.mjs');
+  const { presetToNote } = await import('../js/acervo-core.js');
+  const note = presetToNote({ expr: 'rect(t)' }, 'ctft', { stamp: '1' });
+  const approved = approveNoteText(note);
+  assert.equal(parseNote(approved).props.status, 'revisado');
+  assert.equal(approved.replace('status: revisado', ''), note.replace('status: proposta-usuario', ''));
+});

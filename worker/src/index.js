@@ -24,7 +24,9 @@ const TYPES = {
   bug: { prefix: '[Bug]', label: 'bug' },
   content: { prefix: '[Conteúdo]', label: 'conteudo' },
   idea: { prefix: '[Sugestão]', label: 'enhancement' },
-  question: { prefix: '[Dúvida]', label: 'question' }
+  question: { prefix: '[Dúvida]', label: 'question' },
+  // Proposta de exemplo para o Acervo: a mensagem é a nota, num bloco ```markdown
+  acervo: { prefix: '[Acervo]', label: 'proposta-acervo', heading: 'Nota proposta' }
 };
 
 function allowedOrigins(env) {
@@ -79,10 +81,11 @@ export function buildIssue(data) {
   const message = sanitize(data.message, MESSAGE_MAX);
   const name = sanitize(data.name, NAME_MAX);
   const context = sanitize(data.context, CONTEXT_MAX);
-  const first = message.split(/\r?\n/)[0].replace(/\s+/g, ' ');
+  const titled = /^titulo:\s*"?(.*?)"?\s*$/m.exec(message);
+  const first = (data.type === 'acervo' && titled ? titled[1] : message.split(/\r?\n/)[0]).replace(/\s+/g, ' ');
   const title = `${type.prefix} ${first.length > 70 ? `${first.slice(0, 67).trimEnd()}...` : first}`;
   const body = [
-    '### Relato',
+    `### ${type.heading || 'Relato'}`,
     '',
     message,
     '',
@@ -93,7 +96,7 @@ export function buildIssue(data) {
     '---',
     `Enviado pelo formulário do site${name ? ` por **${name}**` : ' (anônimo)'}.`
   ].join('\n');
-  return { title, body, labels: ['feedback-site', type.label] };
+  return { title, body, labels: data.type === 'acervo' ? [type.label] : ['feedback-site', type.label] };
 }
 
 export default {
