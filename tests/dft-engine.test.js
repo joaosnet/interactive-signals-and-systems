@@ -117,3 +117,80 @@ test('DFT janelas: Hann e Hamming seguram o vazamento ao custo de um lobulo mais
   assert.equal(calculateDFTData('cosbin', 4, 'inexistente').windowKey, 'rect');
   assert.ok(close(hann.window[0], 0) && close(hann.window[16], 1) && close(hamming.window[0], 0.08));
 });
+
+// ---- Formas fechadas citadas no caderno do módulo DFT --------------------------
+const cdiv = (a, b) => {
+  const d = b.re * b.re + b.im * b.im;
+  return { re: (a.re * b.re + a.im * b.im) / d, im: (a.im * b.re - a.re * b.im) / d };
+};
+const binOf = (d, k) => ({ re: d.re[k], im: d.im[k] });
+const near = (a, b, tol = 1e-9) => Math.hypot(a.re - b.re, a.im - b.im) < tol;
+
+test('Caderno DFT: formas fechadas de vazamento, rampa, pulso e exponencial', () => {
+  const T = 2 * Math.PI;
+  for (let bits = 2; bits <= 6; bits++) {
+    const N = 2 ** bits;
+    const leak = calculateDFTData('leak', bits);
+    const ramp = calculateDFTData('ramp', bits);
+    const rect = calculateDFTData('rect', bits);
+    const exp = calculateDFTData('exp', bits);
+    const L = N / 4;
+    for (let k = 0; k < N; k++) {
+      // X[k] = 1/(1 − e^{−j2π(k−2.5)/N}) + 1/(1 − e^{−j2π(k+2.5)/N})
+      const term = (c) => cdiv({ re: 1, im: 0 }, { re: 1 - Math.cos((T * (k - c)) / N), im: Math.sin((T * (k - c)) / N) });
+      const a = term(2.5);
+      const b = term(-2.5);
+      assert.ok(near({ re: a.re + b.re, im: a.im + b.im }, binOf(leak, k)), `leak N=${N} k=${k}`);
+      // X[k] = (1 − 0.8^N)/(1 − 0.8 e^{−j2πk/N})
+      const e = cdiv({ re: 1 - 0.8 ** N, im: 0 }, { re: 1 - 0.8 * Math.cos((T * k) / N), im: 0.8 * Math.sin((T * k) / N) });
+      assert.ok(near(e, binOf(exp, k)), `exp N=${N} k=${k}`);
+      if (k === 0) {
+        assert.ok(close(ramp.re[0], (N - 1) / 2) && close(rect.re[0], L));
+        continue;
+      }
+      // Rampa: X[k] = −1/2 + (j/2)·cot(πk/N)
+      assert.ok(near({ re: -0.5, im: 0.5 / Math.tan((Math.PI * k) / N) }, binOf(ramp, k)), `ramp N=${N} k=${k}`);
+      // Pulso de N/4 uns: e^{−jπk(L−1)/N}·sin(πk/4)/sin(πk/N)
+      const amp = Math.sin((Math.PI * k) / 4) / Math.sin((Math.PI * k) / N);
+      const ph = (-Math.PI * k * (L - 1)) / N;
+      assert.ok(near({ re: amp * Math.cos(ph), im: amp * Math.sin(ph) }, binOf(rect, k)), `rect N=${N} k=${k}`);
+    }
+  }
+});
+
+test('Caderno DFT: Hann e Hamming no domínio k são a suavização de 3 coeficientes', () => {
+  for (const [win, a0] of [['hann', 0.5], ['hamming', 0.54]]) {
+    const a1 = (1 - a0) / 2;
+    for (const key of ['leak', 'cosbin', 'exp', 'ramp', 'rect']) {
+      for (let bits = 2; bits <= 6; bits++) {
+        const raw = calculateDFTData(key, bits, 'rect');
+        const w = calculateDFTData(key, bits, win);
+        const N = raw.N;
+        for (let k = 0; k < N; k++) {
+          const km = (k - 1 + N) % N;
+          const kp = (k + 1) % N;
+          const re = a0 * raw.re[k] - a1 * raw.re[km] - a1 * raw.re[kp];
+          const im = a0 * raw.im[k] - a1 * raw.im[km] - a1 * raw.im[kp];
+          assert.ok(near({ re, im }, binOf(w, k)), `${win} ${key} N=${N} k=${k}`);
+        }
+      }
+    }
+  }
+});
+
+test('Caderno DFT: borboleta X[k] = E[k] ± W_N^k O[k] com as DFTs de pares e ímpares', () => {
+  for (let bits = 2; bits <= 6; bits++) {
+    const d = calculateDFTData('twotone', bits, 'hann');
+    const N = d.N;
+    const E = dftNaive(d.x.filter((_, n) => n % 2 === 0));
+    const O = dftNaive(d.x.filter((_, n) => n % 2 === 1));
+    for (let k = 0; k < N / 2; k++) {
+      const wr = Math.cos((-2 * Math.PI * k) / N);
+      const wi = Math.sin((-2 * Math.PI * k) / N);
+      const tr = wr * O.re[k] - wi * O.im[k];
+      const ti = wr * O.im[k] + wi * O.re[k];
+      assert.ok(near({ re: E.re[k] + tr, im: E.im[k] + ti }, binOf(d, k)));
+      assert.ok(near({ re: E.re[k] - tr, im: E.im[k] - ti }, binOf(d, k + N / 2)));
+    }
+  }
+});

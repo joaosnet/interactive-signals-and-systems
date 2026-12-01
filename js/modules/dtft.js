@@ -310,7 +310,7 @@ function renderScene(scene, dt) {
 // é posta no fim por numbered(), então inserir uma linha não exige renumerar.
 
 const sgn = (v, d = 2) => (v < 0 ? `- ${num(-v, d)}` : `+ ${num(v, d)}`);
-const par = (v, d = 2) => (v < 0 ? `(${num(v, d)})` : num(v, d));
+const par = (v, d = 2) => (v < -0.5 * 10 ** -d ? `(${num(v, d)})` : num(v, d));
 /** c·Ω sem o "1" quando c = 1. */
 const cOm = (c, d = 2) => (Math.abs(c - 1) < 1e-12 ? '\\Omega' : `${num(c, d)}\\Omega`);
 /** e^{jθ} com θ numérico (θ = 0 vira e^{j0}). */
@@ -597,7 +597,7 @@ function derivationLines(d, t) {
         },
         {
           label: t('Slow decay:', 'Decaimento lento:', 'Decaimiento lento:'),
-          latex: aligned(['|x[n]| \\le \\tfrac{1}{\\pi |n|}', '\\textstyle\\sum_n |x[n]| = \\infty, \\quad \\sum_n |x[n]|^2 < \\infty']),
+          latex: aligned(['&|x[n]| \\le \\tfrac{1}{\\pi |n|}', '&\\textstyle\\sum_n |x[n]| = \\infty, \\quad \\sum_n |x[n]|^2 < \\infty']),
           note: t('Not absolutely summable (like the harmonic series) but of finite energy: the DTFT converges only in mean square — see the Gibbs ripple in step 2.', 'Não é absolutamente somável (como a série harmônica), mas tem energia finita: a DTFT converge só em média quadrática — veja a ondulação de Gibbs no passo 2.', 'No es absolutamente sumable (como la serie armónica), pero tiene energía finita: la DTFT converge solo en media cuadrática — mira el rizado de Gibbs en el paso 2.')
         }
       ];

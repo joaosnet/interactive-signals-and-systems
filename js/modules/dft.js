@@ -186,7 +186,7 @@ function renderScene(scene, dt) {
         for (let i = 0; i < N; i++) scene.dot({ x: xOf(i), y: 0, z: zStage(s) }, 2.6 * strokeScale, pal.prod);
       }
     }
-    for (let i = 0; i < N; i++) {
+    for (let i = 0; i < N && showButterfly; i++) {
       scene.line({ x: xOf(i), y: 0, z: Z_BF1 }, { x: xOf(i), y: 0, z: zS }, pal.conv, 0.9 * strokeScale);
     }
   }
@@ -243,7 +243,7 @@ function renderScene(scene, dt) {
 // fim por numbered(), então inserir uma linha não exige renumerar.
 
 const TWO_PI = 2 * Math.PI;
-const par = (v, d = 2) => (v < 0 ? `(${num(v, d)})` : num(v, d));
+const par = (v, d = 2) => (v < -0.5 * 10 ** -d ? `(${num(v, d)})` : num(v, d));
 const aligned = (rows) => `\\begin{aligned} ${rows.join(' \\\\ ')} \\end{aligned}`;
 const chunk = (arr, size) => {
   const out = [];
@@ -634,9 +634,9 @@ function windowLines(d, t, k) {
   lines.push({
     label: t(`With numbers (k = ${k}):`, `Com números (k = ${k}):`, `Con números (k = ${k}):`),
     latex: aligned([
-      `X_w[${k}] &= ${num(a0)}\\,${wrap(cx(raw[k]))}`,
-      `&\\quad - ${num(a1, 2)}\\,${wrap(cx(raw[km]))}`,
-      `&\\quad - ${num(a1, 2)}\\,${wrap(cx(raw[kp]))}`,
+      `X_w[${k}] &= ${num(a0)}\\cdot ${wrap(cx(raw[k]))}`,
+      `&\\quad - ${num(a1, 2)}\\cdot ${wrap(cx(raw[km]))}`,
+      `&\\quad - ${num(a1, 2)}\\cdot ${wrap(cx(raw[kp]))}`,
       `&= ${complexLatex(d.re[k], d.im[k])}`
     ]),
     note: t(`Neighbours X[${km}] and X[${kp}] (indices mod ${N}) come from the DFT of x[n] without window.`, `Os vizinhos X[${km}] e X[${kp}] (índices mod ${N}) vêm da DFT de x[n] sem janela.`, `Los vecinos X[${km}] y X[${kp}] (índices mod ${N}) vienen de la DFT de x[n] sin ventana.`)
@@ -774,10 +774,10 @@ const notebook = {
         return { n, x, m: tw.r, prod: { re: x * tw.re, im: x * tw.im } };
       });
       const shown = N <= 8 ? terms : terms.slice(0, 4);
-      const rows = shown.map((tm) => `n = ${tm.n}&:\\; ${par(tm.x)}\\cdot ${wrap(twLatex(N, tm.m))} = ${cx(tm.prod)}`);
+      const rows = shown.map((tm) => `n{=}${tm.n}&:\\, ${par(tm.x)}\\cdot ${wrap(twLatex(N, tm.m))} = ${cx(tm.prod)}`);
       const termLines = chunk(rows, 4).map((grp, i) => ({
         label: i === 0
-          ? t(`Term by term x[n]·W_${N}^{${k}n}${windowed ? ' (x already windowed)' : ''}:`, `Termo a termo x[n]·W_${N}^{${k}n}${windowed ? ' (x já com janela)' : ''}:`, `Término a término x[n]·W_${N}^{${k}n}${windowed ? ' (x ya con ventana)' : ''}:`)
+          ? t(`Term by term x[n]·W_{${N}}^{${k}n}${windowed ? ' (x already windowed)' : ''}:`, `Termo a termo x[n]·W_{${N}}^{${k}n}${windowed ? ' (x já com janela)' : ''}:`, `Término a término x[n]·W_{${N}}^{${k}n}${windowed ? ' (x ya con ventana)' : ''}:`)
           : t('… continued:', '… continuação:', '… continuación:'),
         latex: aligned(grp.concat(N > 8 && i === 0 ? [`&\\;\\;\\vdots \\quad (${N}\\ ${t('\\text{terms}', '\\text{termos}', '\\text{términos}')})`] : []))
       }));
@@ -785,7 +785,10 @@ const notebook = {
       const imList = terms.map((tm) => tm.prod.im);
       const sumRows = (list, name) => {
         if (N > 8) return `${name} = ${num(list.reduce((a, v) => a + v, 0), 3)}`;
-        const r = chunk(list.map((v, i) => (i === 0 ? num(v) : (v < 0 ? `- ${num(-v)}` : `+ ${num(v)}`))), 4)
+        const r = chunk(list.map((v, i) => {
+          const z = Math.abs(v) < 5e-3 ? 0 : v;
+          return i === 0 ? num(z) : (z < 0 ? `- ${num(-z)}` : `+ ${num(z)}`);
+        }), 4)
           .map((g, i) => `${i === 0 ? `${name} &= ` : '&\\quad '}${g.join(' ')}`);
         r.push(`&= ${num(list.reduce((a, v) => a + v, 0), 3)}`);
         return aligned(r);
@@ -798,7 +801,7 @@ const notebook = {
         {
           label: t('Exponents reduced mod N:', 'Expoentes reduzidos mod N:', 'Exponentes reducidos mod N:'),
           latex: `${k}n \\bmod ${N}: \\; ${terms.slice(0, 8).map((tm) => tm.m).join(',\\, ')}${N > 8 ? ',\\, \\ldots' : ''}`,
-          note: t(`W_${N}^${N} = 1, so only the remainder of ${k}n by ${N} matters; the twiddle turns ${k} step${k === 1 ? '' : 's'} of 2π/${N} per sample.`, `W_${N}^${N} = 1, então só importa o resto de ${k}n por ${N}; o fator gira ${k} passo${k === 1 ? '' : 's'} de 2π/${N} por amostra.`, `W_${N}^${N} = 1, así que solo importa el resto de ${k}n entre ${N}; el factor gira ${k} paso${k === 1 ? '' : 's'} de 2π/${N} por muestra.`)
+          note: t(`W_{${N}}^{${N}} = 1, so only the remainder of ${k}n by ${N} matters; the twiddle turns ${k} step${k === 1 ? '' : 's'} of 2π/${N} per sample.`, `W_{${N}}^{${N}} = 1, então só importa o resto de ${k}n por ${N}; o fator gira ${k} passo${k === 1 ? '' : 's'} de 2π/${N} por amostra.`, `W_{${N}}^{${N}} = 1, así que solo importa el resto de ${k}n entre ${N}; el factor gira ${k} paso${k === 1 ? '' : 's'} de 2π/${N} por muestra.`)
         },
         ...termLines,
         {
