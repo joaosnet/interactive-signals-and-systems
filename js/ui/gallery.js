@@ -12,7 +12,16 @@ import { updateAudioSynth } from '../audio.js';
 import { recomputeFourier } from '../modules/fourier.js';
 import { selectCTFTPreset, renderPresetGallery } from '../ui.js';
 import { syncInputsWithPreset, openSignalHUD } from './hud.js';
-import { loc, tx } from '../lang.js';
+import { loc, tx, pick } from '../lang.js';
+
+// Selo dos exemplos que vêm do Acervo (notas do Obsidian), com o aviso de solução não revisada.
+function acervoBadge(p) {
+  if (!p.isAcervo) return '';
+  const review = p.status !== 'revisado'
+    ? `<span class="text-[8px] px-1 rounded bg-amber-500/15 text-amber-400 font-bold" title="${esc(pick({ pt: 'Solução ainda não revisada', en: 'Solution not reviewed yet', es: 'Solución aún no revisada' }))}">${esc(pick({ pt: 'a revisar', en: 'to review', es: 'por revisar' }))}</span>`
+    : '';
+  return `<span class="text-[8px] px-1 rounded bg-sky-500/15 text-sky-400 font-bold" title="${esc(p.origem)}">${esc(pick({ pt: 'Acervo', en: 'Collection', es: 'Acervo' }))}</span>${review}`;
+}
 
 // Escapa texto vindo de presets salvos (localStorage) antes de interpolar em innerHTML.
 export function esc(value) {
@@ -48,7 +57,8 @@ export function renderCTFTGallery(gallery, isEn) {
 
   const allCTFT = [
     ...Object.values(BUILTIN_CTFT_PRESETS),
-    ...(state.ctftCustomPresets || []).map(cp => ({ ...cp, isCustom: true }))
+    ...(state.ctftCustomPresets || []).map(cp => ({ ...cp, isCustom: true })),
+    ...(state.acervoPresets?.ctft || [])
   ];
   allCTFT.forEach(p => {
     const isActive = state.ctftPresetKey === p.id;
@@ -61,6 +71,7 @@ export function renderCTFTGallery(gallery, isEn) {
       <div class="flex items-center justify-between gap-1">
         <span class="text-[11px] font-bold truncate text-primary">${esc(pTitle)}</span>
         <div class="flex items-center gap-1">
+          ${acervoBadge(p)}
           <span class="text-[9px] font-mono-code font-semibold" style="color: var(--c-conv)">CTFT</span>
           ${p.isCustom ? `<button type="button" class="del-preset text-[10px] px-1 rounded hover:bg-red-500/20 text-rose-400" aria-label="${dict.delPreset}">✕</button>` : ''}
         </div>
@@ -122,7 +133,8 @@ export function renderFourierGallery(gallery, isEn) {
 
   const allFourier = [
     ...Object.values(BUILTIN_FOURIER_PRESETS),
-    ...(state.fourierCustomPresets || []).map(cp => ({ ...cp, isCustom: true }))
+    ...(state.fourierCustomPresets || []).map(cp => ({ ...cp, isCustom: true })),
+    ...(state.acervoPresets?.fourier || [])
   ];
 
   allFourier.forEach(p => {
@@ -136,6 +148,7 @@ export function renderFourierGallery(gallery, isEn) {
       <div class="flex items-center justify-between gap-1">
         <span class="text-[11px] font-bold truncate text-primary">${esc(pTitle)}</span>
         <div class="flex items-center gap-1">
+          ${acervoBadge(p)}
           <span class="text-[9px] font-mono-code font-semibold" style="color: var(--c-x1)">T₀=${esc(p.T0)}</span>
           ${p.isCustom ? `<button type="button" class="del-preset text-[10px] px-1 rounded hover:bg-red-500/20 text-rose-400" aria-label="${dict.delPreset}">✕</button>` : ''}
         </div>
@@ -233,7 +246,8 @@ export function renderConvolutionGallery(gallery, isEn) {
   // Convolution Presets
   const allPresets = [
     ...Object.values(BUILTIN_CONV_PRESETS),
-    ...(state.customPresets || []).map(cp => ({ ...cp, isCustom: true }))
+    ...(state.customPresets || []).map(cp => ({ ...cp, isCustom: true })),
+    ...(state.acervoPresets?.convolution || [])
   ];
 
   allPresets.forEach(p => {
@@ -246,6 +260,7 @@ export function renderConvolutionGallery(gallery, isEn) {
     card.innerHTML = `
       <div class="flex items-center justify-between gap-1">
         <span class="text-[11px] font-bold truncate">${esc(bTitle)}</span>
+        ${acervoBadge(p)}
         ${p.isCustom ? `<button type="button" class="del-preset text-[10px] px-1 rounded hover:bg-red-500/20 text-rose-400" aria-label="${dict.delPreset}">✕</button>` : ''}
       </div>
       <div class="text-[10px] text-mut truncate">${esc(bSub)}</div>

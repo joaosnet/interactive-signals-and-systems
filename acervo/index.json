@@ -1,0 +1,439 @@
+{
+  "gerado": "scripts/acervo-sync.mjs",
+  "notas": [
+    {
+      "path": "convolucao/sim-conv-ex1.md",
+      "id": "sim-conv-ex1",
+      "modulo": "convolucao",
+      "tipo": "exemplo",
+      "status": "revisado"
+    },
+    {
+      "path": "convolucao/sim-conv-ex5.md",
+      "id": "sim-conv-ex5",
+      "modulo": "convolucao",
+      "tipo": "exemplo",
+      "status": "revisado"
+    },
+    {
+      "path": "convolucao/sim-conv-ex7.md",
+      "id": "sim-conv-ex7",
+      "modulo": "convolucao",
+      "tipo": "exemplo",
+      "status": "revisado"
+    },
+    {
+      "path": "convolucao/sim-conv-ex8.md",
+      "id": "sim-conv-ex8",
+      "modulo": "convolucao",
+      "tipo": "exemplo",
+      "status": "revisado"
+    },
+    {
+      "path": "convolucao/sim-conv-lathi25.md",
+      "id": "sim-conv-lathi25",
+      "modulo": "convolucao",
+      "tipo": "exemplo",
+      "status": "revisado"
+    },
+    {
+      "path": "convolucao/sim-conv-two-rect.md",
+      "id": "sim-conv-two-rect",
+      "modulo": "convolucao",
+      "tipo": "exemplo",
+      "status": "revisado"
+    },
+    {
+      "path": "ctft/sim-ctft-bilateral-exp.md",
+      "id": "sim-ctft-bilateral-exp",
+      "modulo": "ctft",
+      "tipo": "exemplo",
+      "status": "revisado"
+    },
+    {
+      "path": "ctft/sim-ctft-bridge.md",
+      "id": "sim-ctft-bridge",
+      "modulo": "ctft",
+      "tipo": "exemplo",
+      "status": "revisado"
+    },
+    {
+      "path": "ctft/sim-ctft-exp.md",
+      "id": "sim-ctft-exp",
+      "modulo": "ctft",
+      "tipo": "exemplo",
+      "status": "revisado"
+    },
+    {
+      "path": "ctft/sim-ctft-gauss.md",
+      "id": "sim-ctft-gauss",
+      "modulo": "ctft",
+      "tipo": "exemplo",
+      "status": "revisado"
+    },
+    {
+      "path": "ctft/sim-ctft-rect.md",
+      "id": "sim-ctft-rect",
+      "modulo": "ctft",
+      "tipo": "exemplo",
+      "status": "revisado"
+    },
+    {
+      "path": "ctft/sim-ctft-sinc.md",
+      "id": "sim-ctft-sinc",
+      "modulo": "ctft",
+      "tipo": "exemplo",
+      "status": "revisado"
+    },
+    {
+      "path": "ctft/sim-ctft-tri.md",
+      "id": "sim-ctft-tri",
+      "modulo": "ctft",
+      "tipo": "exemplo",
+      "status": "revisado"
+    },
+    {
+      "path": "dconv/sim-dconv-average.md",
+      "id": "sim-dconv-average",
+      "modulo": "dconv",
+      "tipo": "exemplo",
+      "status": "revisado"
+    },
+    {
+      "path": "dconv/sim-dconv-delay.md",
+      "id": "sim-dconv-delay",
+      "modulo": "dconv",
+      "tipo": "exemplo",
+      "status": "revisado"
+    },
+    {
+      "path": "dconv/sim-dconv-difference.md",
+      "id": "sim-dconv-difference",
+      "modulo": "dconv",
+      "tipo": "exemplo",
+      "status": "revisado"
+    },
+    {
+      "path": "dconv/sim-dconv-echo.md",
+      "id": "sim-dconv-echo",
+      "modulo": "dconv",
+      "tipo": "exemplo",
+      "status": "revisado"
+    },
+    {
+      "path": "dconv/sim-dconv-identity.md",
+      "id": "sim-dconv-identity",
+      "modulo": "dconv",
+      "tipo": "exemplo",
+      "status": "revisado"
+    },
+    {
+      "path": "dconv/sim-dconv-rect-exp.md",
+      "id": "sim-dconv-rect-exp",
+      "modulo": "dconv",
+      "tipo": "exemplo",
+      "status": "revisado"
+    },
+    {
+      "path": "dconv/sim-dconv-rect-rect.md",
+      "id": "sim-dconv-rect-rect",
+      "modulo": "dconv",
+      "tipo": "exemplo",
+      "status": "revisado"
+    },
+    {
+      "path": "dft/sim-dft-alternating.md",
+      "id": "sim-dft-alternating",
+      "modulo": "dft",
+      "tipo": "exemplo",
+      "status": "revisado"
+    },
+    {
+      "path": "dft/sim-dft-cosbin.md",
+      "id": "sim-dft-cosbin",
+      "modulo": "dft",
+      "tipo": "exemplo",
+      "status": "revisado"
+    },
+    {
+      "path": "dft/sim-dft-exp.md",
+      "id": "sim-dft-exp",
+      "modulo": "dft",
+      "tipo": "exemplo",
+      "status": "revisado"
+    },
+    {
+      "path": "dft/sim-dft-impulse.md",
+      "id": "sim-dft-impulse",
+      "modulo": "dft",
+      "tipo": "exemplo",
+      "status": "revisado"
+    },
+    {
+      "path": "dft/sim-dft-leak.md",
+      "id": "sim-dft-leak",
+      "modulo": "dft",
+      "tipo": "exemplo",
+      "status": "revisado"
+    },
+    {
+      "path": "dft/sim-dft-ramp.md",
+      "id": "sim-dft-ramp",
+      "modulo": "dft",
+      "tipo": "exemplo",
+      "status": "revisado"
+    },
+    {
+      "path": "dft/sim-dft-rect.md",
+      "id": "sim-dft-rect",
+      "modulo": "dft",
+      "tipo": "exemplo",
+      "status": "revisado"
+    },
+    {
+      "path": "dft/sim-dft-twotone.md",
+      "id": "sim-dft-twotone",
+      "modulo": "dft",
+      "tipo": "exemplo",
+      "status": "revisado"
+    },
+    {
+      "path": "dtft/sim-dtft-bilateral.md",
+      "id": "sim-dtft-bilateral",
+      "modulo": "dtft",
+      "tipo": "exemplo",
+      "status": "revisado"
+    },
+    {
+      "path": "dtft/sim-dtft-cos.md",
+      "id": "sim-dtft-cos",
+      "modulo": "dtft",
+      "tipo": "exemplo",
+      "status": "revisado"
+    },
+    {
+      "path": "dtft/sim-dtft-delta.md",
+      "id": "sim-dtft-delta",
+      "modulo": "dtft",
+      "tipo": "exemplo",
+      "status": "revisado"
+    },
+    {
+      "path": "dtft/sim-dtft-diff.md",
+      "id": "sim-dtft-diff",
+      "modulo": "dtft",
+      "tipo": "exemplo",
+      "status": "revisado"
+    },
+    {
+      "path": "dtft/sim-dtft-exp.md",
+      "id": "sim-dtft-exp",
+      "modulo": "dtft",
+      "tipo": "exemplo",
+      "status": "revisado"
+    },
+    {
+      "path": "dtft/sim-dtft-movavg.md",
+      "id": "sim-dtft-movavg",
+      "modulo": "dtft",
+      "tipo": "exemplo",
+      "status": "revisado"
+    },
+    {
+      "path": "dtft/sim-dtft-rect.md",
+      "id": "sim-dtft-rect",
+      "modulo": "dtft",
+      "tipo": "exemplo",
+      "status": "revisado"
+    },
+    {
+      "path": "dtft/sim-dtft-sinc.md",
+      "id": "sim-dtft-sinc",
+      "modulo": "dtft",
+      "tipo": "exemplo",
+      "status": "revisado"
+    },
+    {
+      "path": "fourier/sim-fourier-full-wave.md",
+      "id": "sim-fourier-full-wave",
+      "modulo": "fourier",
+      "tipo": "exemplo",
+      "status": "revisado"
+    },
+    {
+      "path": "fourier/sim-fourier-half-wave.md",
+      "id": "sim-fourier-half-wave",
+      "modulo": "fourier",
+      "tipo": "exemplo",
+      "status": "revisado"
+    },
+    {
+      "path": "fourier/sim-fourier-pulse-train.md",
+      "id": "sim-fourier-pulse-train",
+      "modulo": "fourier",
+      "tipo": "exemplo",
+      "status": "revisado"
+    },
+    {
+      "path": "fourier/sim-fourier-sawtooth.md",
+      "id": "sim-fourier-sawtooth",
+      "modulo": "fourier",
+      "tipo": "exemplo",
+      "status": "revisado"
+    },
+    {
+      "path": "fourier/sim-fourier-sinc-train.md",
+      "id": "sim-fourier-sinc-train",
+      "modulo": "fourier",
+      "tipo": "exemplo",
+      "status": "revisado"
+    },
+    {
+      "path": "fourier/sim-fourier-square.md",
+      "id": "sim-fourier-square",
+      "modulo": "fourier",
+      "tipo": "exemplo",
+      "status": "revisado"
+    },
+    {
+      "path": "fourier/sim-fourier-triangular.md",
+      "id": "sim-fourier-triangular",
+      "modulo": "fourier",
+      "tipo": "exemplo",
+      "status": "revisado"
+    },
+    {
+      "path": "laplace/sim-laplace-anticausal.md",
+      "id": "sim-laplace-anticausal",
+      "modulo": "laplace",
+      "tipo": "exemplo",
+      "status": "revisado"
+    },
+    {
+      "path": "laplace/sim-laplace-bilateral.md",
+      "id": "sim-laplace-bilateral",
+      "modulo": "laplace",
+      "tipo": "exemplo",
+      "status": "revisado"
+    },
+    {
+      "path": "laplace/sim-laplace-cos.md",
+      "id": "sim-laplace-cos",
+      "modulo": "laplace",
+      "tipo": "exemplo",
+      "status": "revisado"
+    },
+    {
+      "path": "laplace/sim-laplace-dampedcos.md",
+      "id": "sim-laplace-dampedcos",
+      "modulo": "laplace",
+      "tipo": "exemplo",
+      "status": "revisado"
+    },
+    {
+      "path": "laplace/sim-laplace-dampedsin.md",
+      "id": "sim-laplace-dampedsin",
+      "modulo": "laplace",
+      "tipo": "exemplo",
+      "status": "revisado"
+    },
+    {
+      "path": "laplace/sim-laplace-exp.md",
+      "id": "sim-laplace-exp",
+      "modulo": "laplace",
+      "tipo": "exemplo",
+      "status": "revisado"
+    },
+    {
+      "path": "laplace/sim-laplace-ramp.md",
+      "id": "sim-laplace-ramp",
+      "modulo": "laplace",
+      "tipo": "exemplo",
+      "status": "revisado"
+    },
+    {
+      "path": "laplace/sim-laplace-sin.md",
+      "id": "sim-laplace-sin",
+      "modulo": "laplace",
+      "tipo": "exemplo",
+      "status": "revisado"
+    },
+    {
+      "path": "laplace/sim-laplace-step.md",
+      "id": "sim-laplace-step",
+      "modulo": "laplace",
+      "tipo": "exemplo",
+      "status": "revisado"
+    },
+    {
+      "path": "z/sim-z-anticausal.md",
+      "id": "sim-z-anticausal",
+      "modulo": "z",
+      "tipo": "exemplo",
+      "status": "revisado"
+    },
+    {
+      "path": "z/sim-z-bilateral.md",
+      "id": "sim-z-bilateral",
+      "modulo": "z",
+      "tipo": "exemplo",
+      "status": "revisado"
+    },
+    {
+      "path": "z/sim-z-cos.md",
+      "id": "sim-z-cos",
+      "modulo": "z",
+      "tipo": "exemplo",
+      "status": "revisado"
+    },
+    {
+      "path": "z/sim-z-dampedcos.md",
+      "id": "sim-z-dampedcos",
+      "modulo": "z",
+      "tipo": "exemplo",
+      "status": "revisado"
+    },
+    {
+      "path": "z/sim-z-dampedsin.md",
+      "id": "sim-z-dampedsin",
+      "modulo": "z",
+      "tipo": "exemplo",
+      "status": "revisado"
+    },
+    {
+      "path": "z/sim-z-delta.md",
+      "id": "sim-z-delta",
+      "modulo": "z",
+      "tipo": "exemplo",
+      "status": "revisado"
+    },
+    {
+      "path": "z/sim-z-exp.md",
+      "id": "sim-z-exp",
+      "modulo": "z",
+      "tipo": "exemplo",
+      "status": "revisado"
+    },
+    {
+      "path": "z/sim-z-ramp.md",
+      "id": "sim-z-ramp",
+      "modulo": "z",
+      "tipo": "exemplo",
+      "status": "revisado"
+    },
+    {
+      "path": "z/sim-z-sin.md",
+      "id": "sim-z-sin",
+      "modulo": "z",
+      "tipo": "exemplo",
+      "status": "revisado"
+    },
+    {
+      "path": "z/sim-z-step.md",
+      "id": "sim-z-step",
+      "modulo": "z",
+      "tipo": "exemplo",
+      "status": "revisado"
+    }
+  ]
+}

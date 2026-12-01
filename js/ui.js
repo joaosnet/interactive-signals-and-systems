@@ -125,7 +125,9 @@ export function syncModuleSwitcher() {
 
 export function selectCTFTPreset(key) {
   const builtin = BUILTIN_CTFT_PRESETS[key];
-  const custom = !builtin ? (state.ctftCustomPresets || []).find(cp => cp.id === key) : null;
+  const custom = !builtin
+    ? ((state.ctftCustomPresets || []).find(cp => cp.id === key) || (state.acervoPresets?.ctft || []).find(cp => cp.id === key))
+    : null;
   const p = builtin || custom;
   if (!p) return;
 

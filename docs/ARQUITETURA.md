@@ -148,3 +148,22 @@ passo vira a página, mexer no slider só atualiza os números no lugar.
 - As cenas e o caderno são conferidos no navegador: cada linha do caderno deve
   compilar no KaTeX para todos os exemplos e passos, e alternar cada camada não
   pode gerar erro.
+
+## Acervo de exemplos
+
+Os exemplos, exercícios e questões vêm de uma fonte única: o Acervo, uma pasta
+de notas do Obsidian com propriedades no topo (`id`, `tipo`, `modulo`,
+`origem`, `status`, entradas como `x`, `h`, `T0`, e `resposta`).
+
+| Parte | Arquivo | Papel |
+| --- | --- | --- |
+| Núcleo | `js/acervo-core.js` | Lê o YAML das notas, valida e converte em presets de convolução, série e CTFT. Puro, testado no Node. |
+| Carregamento | `js/acervo.js` | Busca `acervo/index.json` e as notas depois que a página abre; sem acervo, nada muda. |
+| Galerias | `js/ui/gallery.js` | Mostra as notas com o selo "Acervo" e "a revisar" quando a solução não é do professor. |
+| Cópia | `scripts/acervo-sync.mjs` | Copia do vault só as notas com `publico: sim` e gera o índice. |
+| Espelho | `scripts/presets-para-acervo.mjs` | Cria no vault uma nota para cada exemplo embutido (`sim-*`). |
+
+Notas `sim-*` não aparecem duas vezes na galeria: o exemplo embutido continua
+vindo do código, e `tests/acervo.test.js` garante que nota e código têm as
+mesmas entradas. Toda nota de convolução com `resposta` por região é conferida
+contra a integral numérica.

@@ -162,6 +162,8 @@ export const state = {
   ctftDecay: 1.0,
   ctftBridgeT0: 4.0,
   ctftCustomPresets: initialCTFTCustomPresets,
+  // Exemplos do Acervo (notas do Obsidian publicadas em acervo/), por módulo
+  acervoPresets: { convolution: [], fourier: [], ctft: [] },
   ctftCalculated: null,
   notebookFocus: false, // caderno em foco: a folha pautada cobre o palco
   ctftMode: 'none',    // modo de exploração: none | shift | scale | mod | inverse
