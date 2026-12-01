@@ -134,7 +134,9 @@ function buildNotebookLinesConvolution(sig) {
 
   const lines = [];
   const push = (title, latex, note) => {
-    lines.push({ label: `${state.step}.${lines.length + 1} ${title}:`, latex, ...(note ? { note } : {}) });
+    // A folha escreve em modo inline: frações de uma linha só ficam em tamanho de exibição
+    const big = latex && !latex.startsWith('\\begin') && /\\frac/.test(latex) ? `\\displaystyle ${latex}` : latex;
+    lines.push({ label: `${state.step}.${lines.length + 1} ${title}:`, latex: big, ...(note ? { note } : {}) });
   };
 
   if (state.step === 1) {

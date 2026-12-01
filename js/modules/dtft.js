@@ -323,7 +323,29 @@ const chunk = (arr, size) => {
   for (let i = 0; i < arr.length; i += size) out.push(arr.slice(i, i + size));
   return out;
 };
-const numbered = (step, lines) => lines.map((l, i) => ({ ...l, label: `${step}.${i + 1} ${l.label}` }));
+// As notas são texto puro (escritas à mão sob a fórmula): ^{…} e _{…} viram
+// sobrescrito/subscrito Unicode quando todos os caracteres têm versão, e
+// parênteses quando não têm (ex.: e^{−jΩn} → e^(−jΩn), W_N^{kn} → W_N^(kn)).
+const SUP = { 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹', n: 'ⁿ', k: 'ᵏ', m: 'ᵐ', j: 'ʲ', N: 'ᴺ', M: 'ᴹ', L: 'ᴸ', '+': '⁺', '−': '⁻', '-': '⁻', '=': '⁼', '(': '⁽', ')': '⁾' };
+const SUB = { 0: '₀', 1: '₁', 2: '₂', 3: '₃', 4: '₄', 5: '₅', 6: '₆', 7: '₇', 8: '₈', 9: '₉', n: 'ₙ', k: 'ₖ', m: 'ₘ', '+': '₊', '−': '₋', '-': '₋', '=': '₌', '(': '₍', ')': '₎' };
+function plainNote(text) {
+  if (!text) return text;
+  const conv = (body, map, mark) => {
+    const chars = [...body];
+    if (chars.every((ch) => map[ch])) return chars.map((ch) => map[ch]).join('');
+    return chars.length === 1 ? `${mark}${body}` : `${mark}(${body})`;
+  };
+  return text
+    .replace(/\^\{([^{}]*)\}/g, (_, b) => conv(b, SUP, '^'))
+    .replace(/_\{([^{}]*)\}/g, (_, b) => conv(b, SUB, '_'))
+    .replace(/\^([0-9nNMLkm])(?![0-9a-zA-Z])/g, (_, b) => SUP[b]);
+}
+const numbered = (step, lines) => lines.map((l, i) => {
+  const out = { ...l, label: plainNote(`${step}.${i + 1} ${l.label}`) };
+  if (l.note) out.note = plainNote(l.note);
+  else delete out.note;
+  return out;
+});
 
 /** Suporte [lo, hi] das sequências de duração finita; null nas infinitas. */
 function finiteSupport(d) {
@@ -640,7 +662,7 @@ function derivationLines(d, t) {
         {
           label: t('Closed form:', 'Forma fechada:', 'Forma cerrada:'),
           latex: `X(e^{j\\Omega}) = \\tfrac{1}{${M}}\\,e^{-j${cOm(g, 1)}}\\,\\frac{\\sin(${h}\\Omega)}{\\sin(\\Omega/2)}`,
-          note: t(`Real amplitude × linear phase: every frequency is delayed by ${num(g, 1)} samples (constant group delay).`, `Amplitude real × fase linear: toda frequência atrasa ${num(g, 1)} amostras (atraso de grupo constante).`, `Amplitud real × fase lineal: toda frecuencia se retrasa ${num(g, 1)} muestras (retardo de grupo constante).`)
+          note: t(`Real amplitude × linear phase: every frequency is delayed by ${num(g, 1)} sample${g === 1 ? '' : 's'} (constant group delay).`, `Amplitude real × fase linear: toda frequência atrasa ${num(g, 1)} amostra${g === 1 ? '' : 's'} (atraso de grupo constante).`, `Amplitud real × fase lineal: toda frecuencia se retrasa ${num(g, 1)} muestra${g === 1 ? '' : 's'} (retardo de grupo constante).`)
         },
         {
           label: t('DC gain:', 'Ganho em Ω = 0:', 'Ganancia en Ω = 0:'),

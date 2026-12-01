@@ -281,13 +281,13 @@ function geometricLines(d, n, push, L) {
         `Para n > ${x1} o x inteiro está dentro: ${x0} ≤ k ≤ ${x1}.`,
         `Para n > ${x1} toda x está dentro: ${x0} ≤ k ≤ ${x1}.`));
   push(L('Geometric Series', 'Série Geométrica', 'Serie Geométrica'),
-    `\\sum_{m=0}^{M} r^{m} = \\frac{1 - r^{M+1}}{1 - r}, \\quad r = ${aS}`,
+    `\\sum_{m=0}^{M} r^{m} = \\dfrac{1 - r^{M+1}}{1 - r}, \\quad r = ${aS}`,
     L('Finite geometric sum: valid for any r ≠ 1.', 'Soma geométrica finita: vale para qualquer r ≠ 1.', 'Suma geométrica finita: vale para cualquier r ≠ 1.'));
   const mDef = x0 === 0 ? 'M = n' : `M = n ${x0 > 0 ? '−' : '+'} ${Math.abs(x0)}`;
   const mPlus = idx(1 - x0).replace('-', ' − ').replace('+', ' + ');
   const closed = entering
-    ? `${cS}\\frac{1 - ${aS}^{\\,${idx(1 - x0)}}}{${oneMinus}}`
-    : `${cS}${aS}^{\\,${idx(-x1)}}\\,\\frac{1 - ${aS}^{${x1 - x0 + 1}}}{${oneMinus}}`;
+    ? `${cS}\\dfrac{1 - ${aS}^{\\,${idx(1 - x0)}}}{${oneMinus}}`
+    : `${cS}${aS}^{\\,${idx(-x1)}}\\,\\dfrac{1 - ${aS}^{${x1 - x0 + 1}}}{${oneMinus}}`;
   const rangeTxt = entering ? `${x0} \\le n \\le ${x1}` : `n > ${x1}`;
   push(L('Closed Form in This Range', 'Forma Fechada Nesta Faixa', 'Forma Cerrada en Este Rango'),
     entering
@@ -300,8 +300,8 @@ function geometricLines(d, n, push, L) {
         `Saque ${aS}^(n−${x1}) como factor común; el resto es una suma de ${x1 - x0 + 1} términos.`));
   const value = entering ? c * (1 - a ** (n - x0 + 1)) / (1 - a) : c * a ** (n - x1) * (1 - a ** (x1 - x0 + 1)) / (1 - a);
   const numeric = entering
-    ? `${cS}\\frac{1 - ${aS}^{${n - x0 + 1}}}{${oneMinus}}`
-    : `${cS}${aS}^{${n - x1}}\\,\\frac{1 - ${aS}^{${x1 - x0 + 1}}}{${oneMinus}}`;
+    ? `${cS}\\dfrac{1 - ${aS}^{${n - x0 + 1}}}{${oneMinus}}`
+    : `${cS}${aS}^{${n - x1}}\\,\\dfrac{1 - ${aS}^{${x1 - x0 + 1}}}{${oneMinus}}`;
   push(L(`Closed Form at n = ${n}`, `Forma Fechada em n = ${n}`, `Forma Cerrada en n = ${n}`),
     `y[${n}] = ${numeric} = ${num(value, 4)}`,
     L(`Same value as the term-by-term sum (${num(d.yAt(n), 4)}).`, `Mesmo valor da soma termo a termo (${num(d.yAt(n), 4)}).`, `Mismo valor que la suma término a término (${num(d.yAt(n), 4)}).`));
