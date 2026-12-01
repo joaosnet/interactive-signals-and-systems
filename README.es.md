@@ -86,6 +86,7 @@ $$X(\omega) = \int_{-\infty}^{+\infty} x(t) e^{-j\omega t} \, dt \quad \Longleft
 
 Capacidades operativas:
 - **Representación en Planos Duales**: El pulso aperiódico $x(t)$ se ubica en el plano frontal ($z = 0$), mientras que tanto el espectro continuo de magnitud $|X(\omega)|$ como el espectro de fase $\angle X(\omega)$ se dibujan en los planos espectrales.
+- **Animación del Núcleo $x(t)e^{-j\omega t}$**: En los pasos 1 a 3 una sonda recorre $\omega$ y el escenario muestra los productos $x(t)\cos(\omega t)$ y $-x(t)\sin(\omega t)$ en planos propios, con el área positiva en verde y la negativa en rojo: esas áreas son $\operatorname{Re}\{X(\omega)\}$ e $\operatorname{Im}\{X(\omega)\}$. En los pasos 1 y 2, $|X(\omega)|$ se construye punto a punto, y un recuadro muestra el fasor $X(\omega)$ en el plano complejo.
 - **Convención UFPA / Lathi**: Estandarización unificada $\operatorname{sinc}(x) = \sin(x)/x$ (con atajo opcional `sincpi(x)`) y $\operatorname{tri}(t/a) \leftrightarrow a\,\operatorname{sinc}^2(\omega a / 2)$.
 - **Puente de Khutoryansky ($T_0 \to \infty$)**: Control deslizante interactivo de período que demuestra cómo las líneas discretas $T_0 D_n$ colapsan en la envolvente continua $X(\omega)$.
 - **Conservación de Energía de Rayleigh-Parseval**: Validación numérica en tiempo real del balance energético:
@@ -184,10 +185,13 @@ Recursos del módulo:
 - **Proyecciones de Cámara**: Cambio inmediato entre `3D Libre`, `2D Tiempo (Frontal)`, `2D Espectro (Lateral)` y `Vista Superior`.
 - **Modo Proyector**: Fondo blanco puro (`#ffffff`), ejes en negro sólido (`#000000`), trazo reforzado a 1.55x y curvas de alta saturación (`#00449e`, `#be123c`, `#047857`), calibrados para proyectores y pantallas de auditorio.
 - **Tema Dark Technical**: Entorno oscuro antirreflejo (`#090b10`) para sesiones prolongadas de laboratorio.
-- **Arquitectura Móvil**: Diseño responsivo con panel deslizable inferior (*bottom-sheet*), navegación táctil orbital 3D, teclado matemático virtual (`⌨`), barra rápida de funciones (`u(t)`, `rect(t)`, `tri(t)`, `δ(t)`, `sinc(t)`) y selector de teclado nativo (`Abc`).
+- **Arquitectura Móvil**: Diseño responsivo con panel deslizable inferior (*bottom-sheet*) que se desplaza como un solo bloque (nada queda cortado), selector de módulos en franja horizontal, navegación táctil orbital 3D, teclado matemático virtual (`⌨`), barra rápida de funciones (`u(t)`, `rect(t)`, `tri(t)`, `δ(t)`, `sinc(t)`) y selector de teclado nativo (`Abc`).
 - **Modo Zen (`Z`)**: Oculta paneles laterales para dedicar el 100% de la pantalla al escenario 3D.
 - **Soporte Multilingüe**: Interfaz con conmutación en tiempo real y almacenamiento de preferencias locales (`localStorage`).
 - **Cuaderno en Foco**: El botón "Abrir cuaderno" saca la deducción del panel y la pone en el lugar del escenario, como una hoja rayada en la que cada línea se escribe a mano, con el bolígrafo siguiendo el trazo. Cambiar de paso es una página nueva; mover el deslizador actualiza los números en el lugar.
+- **Cuaderno con Todos los Pasos**: Cada paso trae la deducción completa, una manipulación por línea (Euler, integración por partes, completar el cuadrado, simetrías, series geométricas...), con un comentario que explica el porqué y, al final, las cuentas con los números del momento.
+- **Capas por Módulo**: El botón *Capas* lista las partes de la escena del módulo activo (núcleo de la CTFT, superficie |X(s)|, ROC, armónicos...) y las comunes a todas las escenas; cada una se enciende y apaga, y la elección queda guardada.
+- **Nombres Completos**: El selector muestra el nombre completo de cada módulo, con la sigla y la fórmula de definición entera; los atajos del editor muestran el nombre de cada función (escalón unitario, pulso rectangular, seno cardinal...).
 - **Tres Idiomas**: Portugués, inglés y español, en la interfaz, los cuadernos y los ejemplos. El botón de idioma recorre los tres y la elección queda guardada; `#lang=es` en la URL abre directamente en español.
 
 ---
@@ -207,6 +211,8 @@ Recursos del módulo:
 ---
 
 ## Arquitectura del Repositorio
+
+La organización en capas, el contrato de un módulo, las capas visuales y las reglas del cuaderno están en [docs/ARQUITETURA.md](docs/ARQUITETURA.md) (en portugués).
 
 ```
 interactive-signals-and-systems/
@@ -230,7 +236,11 @@ interactive-signals-and-systems/
 │   │   ├── <módulo>.js     #   Deslizador, animación, escena, cuaderno y galería de cada módulo
 │   │   └── *-editor.js, aux-slider.js  # Editores de secuencias y de polos y ceros, y el segundo deslizador
 │   ├── stage-3d.js         # Renderizado Canvas 2D con cámara en perspectiva propia
+│   ├── catalog.js          # Nombres completos de módulos y funciones
+│   ├── layers.js           # Capas visuales declaradas por los módulos
 │   ├── notebook.js         # Cuaderno de resolución paso a paso
+│   ├── notebook-fourier.js # Cuaderno de la serie de Fourier
+│   ├── notebook-ctft.js    # Cuaderno de la transformada de Fourier
 │   ├── notebook-sheet.js   # Cuaderno en foco (hoja rayada)
 │   ├── ui.js               # Núcleo de la interfaz: cambio de módulo, pasos y deslizador
 │   ├── ui/                 # Preferencias, idioma, galerías, editor de señales, widgets y eventos

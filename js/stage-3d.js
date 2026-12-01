@@ -830,7 +830,10 @@ export function renderFourierScene3D(dt = 0.016) {
   if (isFocusActive) ctx3d.globalAlpha = 0.28;
 
   // 3. Linha e Plano do Nível Médio DC a0 em z = 0
-  draw3DLine({ x: T_MIN, y: calc.a0, z: 0 }, { x: T_MAX, y: calc.a0, z: 0 }, pal.prod, 1.8 * strokeScale, [4, 3]);
+  if (layerOn('fourierDC')) {
+    draw3DLine({ x: T_MIN, y: calc.a0, z: 0 }, { x: T_MAX, y: calc.a0, z: 0 }, pal.prod, 1.8 * strokeScale, [4, 3]);
+  }
+  const showHarmonics = layerOn('fourierHarmonics');
 
   // 4. Harmônicas Individuais ao Longo do Eixo de Profundidade z = n (Alinhadas em fase com f(t) e S_N(t))
   const harmCrossPoints = [];
@@ -852,7 +855,7 @@ export function renderFourierScene3D(dt = 0.016) {
       const yVal = (hItem.an * Math.cos(nw0 * tv) + hItem.bn * Math.sin(nw0 * tv)) * morphW;
       harmPts.push({ x: tv, y: yVal, z: zPos });
     }
-    draw3DPolyline(harmPts, harmColor, harmWidth);
+    if (showHarmonics) draw3DPolyline(harmPts, harmColor, harmWidth);
 
     const yInst = (hItem.an * Math.cos(nw0 * tNow) + hItem.bn * Math.sin(nw0 * tNow)) * morphW;
     harmCrossPoints.push({ x: tNow, y: yInst, z: zPos, color: harmColor, isHighlighted });
@@ -897,10 +900,10 @@ export function renderFourierScene3D(dt = 0.016) {
     recPts.push({ x: tv, y: calc.reconstruct(tv), z: 0.1 });
   }
   const reconColor = state.theme === 'projector' ? '#be123c' : '#10b981';
-  draw3DPolyline(recPts, reconColor, 2.6 * strokeScale);
+  if (layerOn('fourierSynthesis')) draw3DPolyline(recPts, reconColor, 2.6 * strokeScale);
 
   // 7. Plano e Cursor Transversal de Varredura Temporal t ao longo de todas as harmônicas
-  if (tNow >= T_MIN && tNow <= T_MAX) {
+  if (layerOn('fourierScan') && tNow >= T_MIN && tNow <= T_MAX) {
     draw3DPolygon(
       [
         { x: tNow, y: AMP_MIN * 0.72, z: 0 },
@@ -913,7 +916,7 @@ export function renderFourierScene3D(dt = 0.016) {
       0.8
     );
 
-    harmCrossPoints.forEach((hp) => {
+    (showHarmonics ? harmCrossPoints : []).forEach((hp) => {
       draw3DLine({ x: hp.x, y: 0, z: hp.z }, { x: hp.x, y: hp.y, z: hp.z }, hp.color, (hp.isHighlighted ? 2.0 : 1.1) * strokeScale);
       const pDot = projectPoint3D(hp.x, hp.y, hp.z);
       if (pDot) {
@@ -1131,7 +1134,7 @@ function updateFloatingLabelsFourier(calc, tNow, Z_MAX) {
     { id: 'lbl-t', x: 0.0, y: -0.2, z: Z_MAX * 0.7, visible: true },
     { id: 'lbl-z', x: -2.5, y: 1.45, z: 0, visible: true },
     { id: 'lbl-x1', x: 0.5, y: calc.fPeriodic(0.5) + 0.25, z: 0, visible: true },
-    { id: 'lbl-x2', x: tNow, y: calc.reconstruct(tNow) + 0.28, z: 0.1, visible: true },
+    { id: 'lbl-x2', x: tNow, y: calc.reconstruct(tNow) + 0.28, z: 0.1, visible: layerOn('fourierSynthesis') },
     { id: 'lbl-conv', x: T_MAX, y: 1.15, z: Z_MAX * 0.4, visible: layerOn('spectrumWall') },
     { id: 'lbl-b1', x: 0, y: 0, z: 0, visible: false },
     { id: 'lbl-b2', x: 0, y: 0, z: 0, visible: false }
@@ -1220,7 +1223,7 @@ export function renderCTFTScene3D(dt = 0.016) {
   }
 
   // Propriedade ativa: o x(t) original fica como "fantasma" atrás de y(t)
-  if (calc.base) {
+  if (calc.base && layerOn('ctftGhost')) {
     const ghostPts = [];
     for (let i = 0; i <= steps; i++) {
       const tVal = T_MIN + (i / steps) * (T_MAX - T_MIN);
@@ -1241,17 +1244,57 @@ export function renderCTFTScene3D(dt = 0.016) {
   // Modo foco: só x(t) fica em destaque; o restante da cena esmaece (como na série de Fourier)
   if (isFocusActive) ctx3d.globalAlpha = 0.28;
 
-  // 2.1 Sonda de Frequência Ativa (Passos 1 a 3): Produto x(t)*cos(w*t) no plano intermediário z = 2.2
+  // 2.1 Núcleo da transformada na frequência da sonda ω (passos 1 a 3):
+  //   x(t)·e^{-jωt} = x(t)cos(ωt) − j·x(t)sin(ωt)
+  // A parte real fica no plano z = Z_RE e a imaginária em z = Z_IM. A área com
+  // sinal sob cada produto é Re{X(ω)} e Im{X(ω)}: verde onde soma, vermelho onde
+  // subtrai. As portadoras cos(ωt) e −sin(ωt) aparecem finas, como a "régua"
+  // que mede x(t) naquela frequência.
   const W_SPAN = 16.0;
   const wProbe = Math.max(-W_SPAN, Math.min(W_SPAN, state.t || 0));
-  if (state.step <= 3 && inverseW === null) {
-    const modPts = [];
-    for (let i = 0; i <= steps; i++) {
-      const tVal = T_MIN + (i / steps) * (T_MAX - T_MIN);
-      const yMod = calc.fnTime(tVal) * Math.cos(wProbe * tVal);
-      modPts.push({ x: tVal, y: yMod, z: 2.2 });
+  const probeOn = state.step <= 3 && inverseW === null;
+  const Z_RE = 1.85;
+  const Z_IM = 3.25;
+  if (probeOn && layerOn('ctftKernel')) {
+    const reCurve = [];
+    const imCurve = [];
+    const cosCurve = [];
+    const sinCurve = [];
+    const kSteps = 360;
+    // As portadoras só aparecem onde x(t) existe (com folga): fora do suporte o
+    // produto é zero e as ondas só poluiriam a cena. A altura acompanha max|x|.
+    let supLo = Infinity;
+    let supHi = -Infinity;
+    let xPeak = 0;
+    for (let i = 0; i <= kSteps; i++) {
+      const tVal = T_MIN + (i / kSteps) * (T_MAX - T_MIN);
+      const ax = Math.abs(calc.fnTime(tVal));
+      if (ax > 1e-3) { supLo = Math.min(supLo, tVal); supHi = Math.max(supHi, tVal); }
+      xPeak = Math.max(xPeak, ax);
     }
-    draw3DPolyline(modPts, pal.prod, 1.7 * strokeScale, [3, 2]);
+    const carrierAmp = Math.min(1.0, Math.max(0.35, xPeak));
+    for (let i = 0; i <= kSteps; i++) {
+      const tVal = T_MIN + (i / kSteps) * (T_MAX - T_MIN);
+      const xv = calc.fnTime(tVal);
+      const c = Math.cos(wProbe * tVal);
+      const sn = Math.sin(wProbe * tVal);
+      reCurve.push({ x: tVal, y: xv * c, z: Z_RE });
+      imCurve.push({ x: tVal, y: -xv * sn, z: Z_IM });
+      if (tVal >= supLo - 0.6 && tVal <= supHi + 0.6) {
+        cosCurve.push({ x: tVal, y: carrierAmp * c, z: Z_RE });
+        sinCurve.push({ x: tVal, y: -carrierAmp * sn, z: Z_IM });
+      }
+    }
+    const baseAlpha = isFocusActive ? 0.28 : 1.0;
+    [Z_RE, Z_IM].forEach((zp) => draw3DLine({ x: T_MIN, y: 0, z: zp }, { x: T_MAX, y: 0, z: zp }, pal.gridMain, 0.9 * strokeScale, [2, 3]));
+    ctx3d.globalAlpha = baseAlpha * 0.38;
+    if (cosCurve.length > 1) draw3DPolyline(cosCurve, pal.axis, 1.0 * strokeScale, [2, 3]);
+    if (sinCurve.length > 1) draw3DPolyline(sinCurve, pal.axis, 1.0 * strokeScale, [2, 3]);
+    ctx3d.globalAlpha = baseAlpha;
+    fillSignedArea(reCurve, 'rgba(16, 185, 129, 0.30)', 'rgba(239, 68, 68, 0.26)');
+    fillSignedArea(imCurve, 'rgba(16, 185, 129, 0.22)', 'rgba(239, 68, 68, 0.20)');
+    draw3DPolyline(reCurve, pal.prod, 2.0 * strokeScale);
+    draw3DPolyline(imCurve, pal.x2, 1.8 * strokeScale);
   }
 
   // 3. Espectro Contínuo de Magnitude |X(w)| no plano traseiro z = Z_MAX
@@ -1262,16 +1305,30 @@ export function renderCTFTScene3D(dt = 0.016) {
     const magVal = calc.fnMag(wVal);
     magPts.push({ x: xCoord, y: magVal, z: Z_MAX });
   }
-  draw3DPolyline(magPts, pal.conv, 2.6 * strokeScale);
-
-  // Preenchimento sob o espectro de magnitude
-  const magArea = buildCurveAreaPolygon(magPts);
-  if (magArea.length > 2) {
-    draw3DPolygon(magArea, pal.convFill, null, 0);
+  // Passos 1 e 2: a sonda "constrói" |X(ω)| ponto a ponto. A curva inteira fica
+  // tracejada e clara; o trecho já varrido (de −16 até ω) é desenhado cheio.
+  const tracing = probeOn && state.step <= 2 && layerOn('ctftTrace');
+  if (tracing) {
+    const probeXc = (wProbe / W_SPAN) * T_MAX;
+    const done = magPts.filter((p) => p.x <= probeXc);
+    done.push({ x: probeXc, y: calc.fnMag(wProbe), z: Z_MAX });
+    const keepAlpha = ctx3d.globalAlpha;
+    ctx3d.globalAlpha = keepAlpha * 0.45;
+    draw3DPolyline(magPts, pal.conv, 1.3 * strokeScale, [4, 4]);
+    ctx3d.globalAlpha = keepAlpha;
+    const doneArea = buildCurveAreaPolygon(done);
+    if (doneArea.length > 2) draw3DPolygon(doneArea, pal.convFill, null, 0);
+    if (done.length > 1) draw3DPolyline(done, pal.conv, 2.8 * strokeScale);
+  } else {
+    draw3DPolyline(magPts, pal.conv, 2.6 * strokeScale);
+    const magArea = buildCurveAreaPolygon(magPts);
+    if (magArea.length > 2) {
+      draw3DPolygon(magArea, pal.convFill, null, 0);
+    }
   }
 
   // Propriedade ativa: |X(ω)| original como "fantasma" atrás de |Y(ω)|
-  if (calc.base) {
+  if (calc.base && layerOn('ctftGhost')) {
     const ghostMag = [];
     for (let i = 0; i <= steps; i++) {
       const wVal = -W_SPAN + (i / steps) * (2 * W_SPAN);
@@ -1318,7 +1375,8 @@ export function renderCTFTScene3D(dt = 0.016) {
   }
 
   // 4. Ponte de Khutoryansky (Raias Discretas de Fourier T0 * Dn)
-  if (layerOn('spectrumWall') && calc.bridgeHarmonics) {
+  const bridgeShown = layerOn('ctftBridge') && (state.step === 4 || state.ctftPresetKey === 'bridge');
+  if (bridgeShown && calc.bridgeHarmonics) {
     calc.bridgeHarmonics.forEach((bh) => {
       if (Math.abs(bh.wn) > W_SPAN) return;
       const xCoord = (bh.wn / W_SPAN) * T_MAX;
@@ -1335,10 +1393,19 @@ export function renderCTFTScene3D(dt = 0.016) {
     });
   }
 
-  // 5. Cursor Laser de Frequência Ativa wProbe no Espectro |X(w)|
+  // 5. Cursor de frequência ω no espectro |X(ω)|. Com o núcleo visível, a linha
+  // de chamada sai dos planos do produto (onde a área foi medida) até o ponto
+  // de |X(ω)| que essa área produz.
   const probeX = (wProbe / W_SPAN) * T_MAX;
   const probeMag = calc.fnMag(wProbe);
-  draw3DLine({ x: 0, y: calc.fnTime(0), z: 0 }, { x: probeX, y: probeMag, z: Z_MAX }, 'rgba(192, 132, 252, 0.65)', 1.5 * strokeScale, [4, 4]);
+  const kernelShown = probeOn && layerOn('ctftKernel');
+  const fromPt = kernelShown ? { x: 0, y: 0, z: Z_IM } : { x: 0, y: calc.fnTime(0), z: 0 };
+  draw3DLine(fromPt, { x: probeX, y: probeMag, z: Z_MAX }, 'rgba(192, 132, 252, 0.65)', 1.5 * strokeScale, [4, 4]);
+  if (kernelShown) {
+    draw3DLine({ x: 0, y: 0, z: Z_RE }, { x: 0, y: 0, z: Z_IM }, 'rgba(192, 132, 252, 0.65)', 1.2 * strokeScale, [4, 4]);
+    // Plano da sonda atravessando a caixa em ω: liga o produto ao espectro
+    draw3DLine({ x: probeX, y: 0, z: Z_IM }, { x: probeX, y: 0, z: Z_MAX }, pal.gridMain, 1.0 * strokeScale, [3, 3]);
+  }
   draw3DLine({ x: probeX, y: 0, z: Z_MAX }, { x: probeX, y: probeMag, z: Z_MAX }, pal.conv, 2.4 * strokeScale);
   const probeDot = projectPoint3D(probeX, probeMag, Z_MAX);
   if (probeDot) {
@@ -1353,19 +1420,181 @@ export function renderCTFTScene3D(dt = 0.016) {
 
   if (isFocusActive) ctx3d.globalAlpha = 1.0;
 
+  // 6. Fasor X(ω) no plano complexo (inserto 2D no canto do palco)
+  if (probeOn && layerOn('ctftPhasor') && typeof calc.fnPhase === 'function') {
+    drawCTFTPhasorInset(calc, wProbe, W_SPAN, w, h, pal, strokeScale);
+  }
+
   ctx3d.restore();
   updateFloatingLabelsCTFT(calc, Z_MAX, showPhaseCurve);
 }
 
+/**
+ * Preenche a área entre a curva e y = 0 separando o sinal: um polígono por
+ * trecho positivo (posFill) ou negativo (negFill), com os cruzamentos por zero
+ * interpolados. Mostra de onde vem cada parcela de uma integral.
+ */
+function fillSignedArea(pts, posFill, negFill) {
+  let run = [];
+  let sign = 0;
+  const flush = () => {
+    if (run.length > 1) {
+      const poly = [...run, ...run.slice().reverse().map((p) => ({ x: p.x, y: 0, z: p.z }))];
+      draw3DPolygon(poly, sign > 0 ? posFill : negFill, null, 0);
+    }
+    run = [];
+  };
+  for (let i = 0; i < pts.length; i++) {
+    const p = pts[i];
+    const sg = p.y > 1e-9 ? 1 : (p.y < -1e-9 ? -1 : 0);
+    if (sg === 0) {
+      if (run.length) { run.push({ x: p.x, y: 0, z: p.z }); flush(); }
+      continue;
+    }
+    if (sign !== 0 && sg !== sign && run.length) {
+      const prev = pts[i - 1];
+      const f = prev.y / (prev.y - p.y);
+      const cross = { x: prev.x + f * (p.x - prev.x), y: 0, z: p.z };
+      run.push(cross);
+      flush();
+      run.push(cross);
+    }
+    sign = sg;
+    run.push(p);
+  }
+  flush();
+}
+
+/**
+ * Inserto no canto superior esquerdo do palco: o plano complexo com o lugar
+ * geométrico de X(ω) (ω de −W a W, tracejado) e o fasor atual
+ * X(ω) = Re + j·Im, que é o que |X(ω)| e ∠X(ω) medem.
+ */
+function drawCTFTPhasorInset(calc, wProbe, W_SPAN, w, h, pal, strokeScale) {
+  const size = Math.round(Math.max(78, Math.min(128, Math.min(w, h) * 0.26)));
+  // Canto superior direito, logo abaixo dos botões Camadas/Foco
+  const x0 = w - size - 8;
+  const y0 = 42;
+  if (y0 + size > h - 40) return; // palco baixo demais: o inserto cobriria a cena
+  const cx = x0 + size / 2;
+  const cy = y0 + size / 2;
+  const reIm = (wv) => {
+    const m = calc.fnMag(wv);
+    const ph = calc.fnPhase(wv);
+    return { re: m * Math.cos(ph), im: m * Math.sin(ph) };
+  };
+  let rMax = 1e-6;
+  const locus = [];
+  for (let i = 0; i <= 240; i++) {
+    const wv = -W_SPAN + (i / 240) * 2 * W_SPAN;
+    const z = reIm(wv);
+    rMax = Math.max(rMax, Math.hypot(z.re, z.im));
+    locus.push(z);
+  }
+  const k = (size / 2 - 10) / rMax;
+  const toPx = (z) => ({ x: cx + z.re * k, y: cy - z.im * k });
+
+  ctx3d.save();
+  ctx3d.globalAlpha = 0.92;
+  ctx3d.fillStyle = pal.bgCss;
+  ctx3d.strokeStyle = pal.wallBorder;
+  ctx3d.lineWidth = 1;
+  ctx3d.beginPath();
+  if (ctx3d.roundRect) ctx3d.roundRect(x0, y0, size, size, 8); else ctx3d.rect(x0, y0, size, size);
+  ctx3d.fill();
+  ctx3d.stroke();
+  ctx3d.globalAlpha = 1;
+
+  // Eixos Re e Im e o círculo de raio max|X|
+  ctx3d.strokeStyle = pal.gridMain;
+  ctx3d.setLineDash([]);
+  ctx3d.beginPath();
+  ctx3d.moveTo(x0 + 6, cy); ctx3d.lineTo(x0 + size - 6, cy);
+  ctx3d.moveTo(cx, y0 + 6); ctx3d.lineTo(cx, y0 + size - 6);
+  ctx3d.stroke();
+  ctx3d.setLineDash([2, 3]);
+  ctx3d.beginPath();
+  ctx3d.arc(cx, cy, rMax * k, 0, Math.PI * 2);
+  ctx3d.stroke();
+
+  // Lugar geométrico de X(ω)
+  ctx3d.strokeStyle = pal.conv;
+  ctx3d.globalAlpha = 0.55;
+  ctx3d.setLineDash([3, 3]);
+  ctx3d.beginPath();
+  locus.forEach((z, i) => {
+    const p = toPx(z);
+    if (i === 0) ctx3d.moveTo(p.x, p.y); else ctx3d.lineTo(p.x, p.y);
+  });
+  ctx3d.stroke();
+  ctx3d.globalAlpha = 1;
+  ctx3d.setLineDash([]);
+
+  // Projeções: Re (roxo, como o plano do cosseno) e Im (vermelho, como o do seno)
+  const now = reIm(wProbe);
+  const tip = toPx(now);
+  ctx3d.lineWidth = 2 * strokeScale;
+  ctx3d.strokeStyle = pal.prod;
+  ctx3d.beginPath(); ctx3d.moveTo(cx, cy); ctx3d.lineTo(tip.x, cy); ctx3d.stroke();
+  ctx3d.strokeStyle = pal.x2;
+  ctx3d.beginPath(); ctx3d.moveTo(tip.x, cy); ctx3d.lineTo(tip.x, tip.y); ctx3d.stroke();
+
+  // Fasor com ponta de seta
+  ctx3d.strokeStyle = pal.conv;
+  ctx3d.fillStyle = pal.conv;
+  ctx3d.lineWidth = 2.4 * strokeScale;
+  ctx3d.beginPath(); ctx3d.moveTo(cx, cy); ctx3d.lineTo(tip.x, tip.y); ctx3d.stroke();
+  const ang = Math.atan2(tip.y - cy, tip.x - cx);
+  if (Math.hypot(tip.x - cx, tip.y - cy) > 6) {
+    ctx3d.beginPath();
+    ctx3d.moveTo(tip.x, tip.y);
+    ctx3d.lineTo(tip.x - 7 * Math.cos(ang - 0.45), tip.y - 7 * Math.sin(ang - 0.45));
+    ctx3d.lineTo(tip.x - 7 * Math.cos(ang + 0.45), tip.y - 7 * Math.sin(ang + 0.45));
+    ctx3d.closePath();
+    ctx3d.fill();
+  }
+
+  ctx3d.fillStyle = pal.tickText;
+  ctx3d.font = '600 10px Inter, system-ui, sans-serif';
+  ctx3d.textBaseline = 'top';
+  ctx3d.fillText('X(ω)', x0 + 6, y0 + 4);
+  ctx3d.font = '9px Inter, system-ui, sans-serif';
+  ctx3d.fillText('Re', x0 + size - 18, cy + 2);
+  ctx3d.fillText('Im', cx + 3, y0 + 4);
+  ctx3d.textBaseline = 'bottom';
+  const fmt = (v) => (Math.abs(v) < 0.005 ? '0.00' : v.toFixed(2));
+  ctx3d.fillText(`${fmt(now.re)} ${now.im < 0 ? '−' : '+'} j${fmt(Math.abs(now.im))}`, x0 + 6, y0 + size - 3);
+  ctx3d.restore();
+}
+
 function updateFloatingLabelsCTFT(calc, Z_MAX, showPhaseCurve = false) {
+  const W_SPAN = 16.0;
+  const wProbe = Math.max(-W_SPAN, Math.min(W_SPAN, state.t || 0));
+  const probeOn = state.step <= 3 && calc.mode !== 'inverse';
+  const kernelShown = probeOn && layerOn('ctftKernel');
+  const bridgeShown = layerOn('ctftBridge') && (state.step === 4 || state.ctftPresetKey === 'bridge');
   const livePill = document.getElementById('stage-live-pill');
   if (livePill) {
     const x0Display = (calc.valX0 !== undefined ? calc.valX0 : calc.fnMag(0)).toFixed(2);
-    const latex = calc.base
-      ? `Y(0) = ${x0Display} \\quad (E_y = ${calc.energyTime.toFixed(2)}\\text{ J})`
-      : (calc.mode === 'inverse'
-        ? `x_W(t) = \\tfrac{1}{2\\pi}\\int_{-${calc.value.toFixed(1)}}^{${calc.value.toFixed(1)}} X(\\omega)e^{j\\omega t}d\\omega`
-        : `X(0) = ${x0Display} \\quad (E_x = ${calc.energyTime.toFixed(2)}\\text{ J}, \\; T_0 = ${calc.T0.toFixed(1)}\\text{s})`);
+    let latex;
+    if (calc.mode === 'inverse') {
+      latex = `x_W(t) = \\tfrac{1}{2\\pi}\\int_{-${calc.value.toFixed(1)}}^{${calc.value.toFixed(1)}} X(\\omega)e^{j\\omega t}d\\omega`;
+    } else if (probeOn && typeof calc.fnPhase === 'function') {
+      // Valor do fasor na sonda: é a área dos dois produtos no palco
+      const mag = calc.fnMag(wProbe);
+      const ph = calc.fnPhase(wProbe);
+      const re = mag * Math.cos(ph);
+      const im = mag * Math.sin(ph);
+      const f = (v) => (Math.abs(v) < 0.005 ? '0.00' : v.toFixed(2));
+      const X = calc.base ? 'Y' : 'X';
+      latex = `${X}(${f(wProbe)}) = ${f(re)} ${im < 0 ? '-' : '+'} j\\,${f(Math.abs(im))}`;
+      // Em telas largas cabe também a forma polar
+      if ((canvasContainer?.clientWidth || 0) >= 560) latex += ` \\;\\Rightarrow\\; |${X}| = ${f(mag)},\\ \\angle ${X} = ${f(ph)}`;
+    } else {
+      latex = calc.base
+        ? `Y(0) = ${x0Display} \\quad (E_y = ${calc.energyTime.toFixed(2)}\\text{ J})`
+        : `X(0) = ${x0Display} \\quad (E_x = ${calc.energyTime.toFixed(2)}\\text{ J}, \\; T_0 = ${calc.T0.toFixed(1)}\\text{s})`;
+    }
     if (livePill.dataset.lastLatex !== latex) {
       livePill.dataset.lastLatex = latex;
       renderMath(livePill, latex, false);
@@ -1382,8 +1611,13 @@ function updateFloatingLabelsCTFT(calc, Z_MAX, showPhaseCurve = false) {
   setLabelMath('lbl-z', '\\text{Amp}');
   setLabelMath('lbl-x1', calc.base ? `y(t) = ${calc.labelTime}` : 'x(t)');
   setLabelMath('lbl-x2', calc.base ? '|Y(\\omega)|' : '|X(\\omega)|');
-  setLabelMath('lbl-conv', 'T_0 D_n');
-  if (calc.mode === 'inverse') setLabelMath('lbl-b2', 'x_W(t)', false);
+  if (kernelShown) {
+    setLabelMath('lbl-conv', '-x(t)\\sin(\\omega t)', false);
+    setLabelMath('lbl-b2', 'x(t)\\cos(\\omega t)', false);
+  } else {
+    setLabelMath('lbl-conv', 'T_0 D_n');
+    if (calc.mode === 'inverse') setLabelMath('lbl-b2', 'x_W(t)', false);
+  }
   if (showPhaseCurve) {
     setLabelMath('lbl-b1', '\\angle X(\\omega)');
   }
@@ -1394,9 +1628,13 @@ function updateFloatingLabelsCTFT(calc, Z_MAX, showPhaseCurve = false) {
     { id: 'lbl-z', x: -2.5, y: 1.45, z: 0, visible: true },
     { id: 'lbl-x1', x: 0.0, y: 1.15, z: 0, visible: true },
     { id: 'lbl-x2', x: 0.0, y: calc.fnMag(0) + 0.25, z: Z_MAX, visible: true },
-    { id: 'lbl-conv', x: 2.5, y: 0.8, z: Z_MAX, visible: layerOn('spectrumWall') },
+    kernelShown
+      ? { id: 'lbl-conv', x: -2.6, y: 1.05, z: 3.25, visible: true }
+      : { id: 'lbl-conv', x: 2.5, y: 0.8, z: Z_MAX, visible: bridgeShown },
     { id: 'lbl-b1', x: -3.2, y: 0.72, z: Z_MAX - 0.75, visible: showPhaseCurve },
-    { id: 'lbl-b2', x: 2.6, y: 1.0, z: 0, visible: calc.mode === 'inverse' }
+    kernelShown
+      ? { id: 'lbl-b2', x: -2.6, y: 1.05, z: 1.85, visible: true }
+      : { id: 'lbl-b2', x: 2.6, y: 1.0, z: 0, visible: calc.mode === 'inverse' }
   ]);
 }
 

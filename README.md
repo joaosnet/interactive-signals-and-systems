@@ -86,6 +86,7 @@ $$X(\omega) = \int_{-\infty}^{+\infty} x(t) e^{-j\omega t} \, dt \quad \Longleft
 
 Key operational capabilities:
 - **Dual Plane Representation**: Displays time-domain pulse $x(t)$ on the front plane ($z = 0$) and both continuous magnitude spectrum $|X(\omega)|$ and phase spectrum $\angle X(\omega)$ on the spectral planes.
+- **Kernel Animation $x(t)e^{-j\omega t}$**: In steps 1 to 3 a probe sweeps $\omega$ and the stage shows the products $x(t)\cos(\omega t)$ and $-x(t)\sin(\omega t)$ on their own planes, with positive area in green and negative in red: those areas are $\operatorname{Re}\{X(\omega)\}$ and $\operatorname{Im}\{X(\omega)\}$. In steps 1 and 2, $|X(\omega)|$ is built point by point, and an inset shows the phasor $X(\omega)$ on the complex plane.
 - **UFPA / Lathi Convention**: Unified non-normalized $\operatorname{sinc}(x) = \sin(x)/x$ (plus optional `sincpi(x)` shortcut) and $\operatorname{tri}(t/a) \leftrightarrow a\,\operatorname{sinc}^2(\omega a / 2)$.
 - **The Khutoryansky Bridge ($T_0 \to \infty$)**: Interactive period expansion demonstrating discrete harmonic lines $T_0 D_n$ condensing into the continuous spectral envelope $X(\omega)$.
 - **Rayleigh-Parseval Conservation**: Real-time numerical verification of energy equivalence:
@@ -184,10 +185,13 @@ Module features:
 - **Camera Projections**: Instant selection among `3D Free Orbit`, `2D Time (Front)`, `2D Spectrum (Lateral)`, and `Top Plan`.
 - **Projector Mode**: High-contrast white background (`#ffffff`), solid black axes (`#000000`), 1.55x stroke weight, and saturated curves (`#00449e`, `#be123c`, `#047857`) calibrated for lecture hall beamers.
 - **Dark Technical Theme**: Low-glare dark environment (`#090b10`) for laboratory and low-light workstation usage.
-- **Mobile Architecture**: Responsive bottom-sheet layout with touch orbit gestures, a docked MathLive virtual keyboard (`⌨`), quick function chips (`u(t)`, `rect(t)`, `tri(t)`, `δ(t)`, `sinc(t)`), and native system keyboard toggle (`Abc`).
+- **Mobile Architecture**: Responsive bottom-sheet layout that scrolls as a single block (nothing gets cut off), a horizontally scrolling module selector, with touch orbit gestures, a docked MathLive virtual keyboard (`⌨`), quick function chips (`u(t)`, `rect(t)`, `tri(t)`, `δ(t)`, `sinc(t)`), and native system keyboard toggle (`Abc`).
 - **Zen Focus Mode (`Z`)**: Minimizes panels to leave 100% of the screen dedicated to the 3D stage.
 - **Bilingual System**: English and Brazilian Portuguese interface switching with persistent preferences via `localStorage`.
 - **Notebook in Focus**: The "Open notebook" button moves the derivation out of the panel and onto the stage area, as a ruled sheet where each line is handwritten with the pen following the stroke. Changing steps turns the page; moving the slider updates the numbers in place.
+- **Notebook with Every Step**: Each step carries the whole derivation, one manipulation per line (Euler, integration by parts, completing the square, symmetries, geometric series...), with a comment explaining why and, at the end, the arithmetic with the current numbers.
+- **Per-Module Layers**: The *Layers* button lists the scene parts of the active module (CTFT kernel, |X(s)| surface, ROC, harmonics...) plus the ones shared by every scene; each toggles on and off and the choice is saved.
+- **Full Names**: The selector shows each module's full name, with its acronym and the complete defining formula; the editor shortcuts show each function's name (unit step, rectangular pulse, cardinal sine...).
 - **Three Languages**: Portuguese, English and Spanish, across the interface, the notebooks and the examples. The language button cycles through them and the choice is saved; `#lang=es` in the URL opens straight in Spanish.
 
 ---
@@ -207,6 +211,8 @@ Module features:
 ---
 
 ## Repository Architecture
+
+The layered organisation, the module contract, the visual layers and the notebook rules are described in [docs/ARQUITETURA.md](docs/ARQUITETURA.md) (Portuguese).
 
 ```
 interactive-signals-and-systems/
@@ -230,7 +236,11 @@ interactive-signals-and-systems/
 │   │   ├── <módulo>.js     #   Slider, animation, scene, notebook and gallery of each module
 │   │   └── *-editor.js, aux-slider.js  # Sequence and pole-zero editors, and the second slider
 │   ├── stage-3d.js         # Canvas 2D engine with its own perspective camera
+│   ├── catalog.js          # Full names of modules and functions
+│   ├── layers.js           # Visual layers declared by the modules
 │   ├── notebook.js         # Step-by-step notebook
+│   ├── notebook-fourier.js # Fourier series notebook
+│   ├── notebook-ctft.js    # Fourier transform notebook
 │   ├── notebook-sheet.js   # Notebook in focus (ruled sheet)
 │   ├── ui.js               # UI core: module switching, steps and slider
 │   ├── ui/                 # Preferences, language, galleries, signal editor, widgets and events

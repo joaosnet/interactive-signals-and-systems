@@ -1102,7 +1102,78 @@ body.a11y-reduce-motion .animate-pulse { animation: none; }
    ajustam sozinhas, então módulos novos quebram em novas linhas sem mexer no CSS. */
 .module-switcher {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.module-pill-btn { padding: 0.4rem 0.5rem; gap: 0.2rem; min-width: 0; }
+.module-pill-btn .mod-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.15rem 0.35rem; }
+.module-pill-btn .mod-title { font-size: 0.72rem; overflow-wrap: anywhere; }
+.module-pill-btn .mod-abbr {
+  font-size: 0.6rem; font-weight: 700; padding: 0 0.3rem; border-radius: 0.3rem;
+  border: 1px solid var(--border-subtle); background: var(--bg-card); white-space: nowrap;
+}
+.module-pill-btn .mod-sub { display: block; white-space: nowrap; max-width: 100%; overflow-x: auto; overflow-y: hidden; opacity: 0.8; scrollbar-width: none; }
+.module-pill-btn .mod-sub .katex { font-size: 0.78em; }
+
+/* ============================================================================
+   PAINEL: UM SÓ BLOCO ROLÁVEL
+   Antes, cabeçalho e passos ficavam fixos e só os cartões rolavam: no celular a
+   parte fixa ocupava quase toda a gaveta e o resto ficava cortado. Agora o
+   painel inteiro rola junto. Só em telas largas E altas os passos e o slider
+   ficam presos no topo, porque ali sobra espaço para os cartões.
+   ============================================================================ */
+#ui-panel { overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: thin; }
+#ui-panel > header, #ui-panel > section { flex-shrink: 0; }
+#panel-scroll { flex: none; overflow: visible; min-height: auto; }
+@media (min-width: 768px) and (min-height: 760px) {
+  #panel-controls { position: sticky; top: 0; z-index: 6; box-shadow: 0 6px 12px -10px rgba(0, 0, 0, 0.45); }
+}
+/* Rótulos dos passos quebram em até duas linhas em vez de cortar com reticências */
+.step-lbl {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
+  overflow: hidden; overflow-wrap: anywhere; line-height: 1.2;
+}
+.step-card { min-width: 0; }
+
+/* Atalhos de função com o nome completo embaixo do símbolo */
+.hud-fn-chip-named { display: inline-flex; flex-direction: column; align-items: center; line-height: 1.1; padding-top: 0.2rem; padding-bottom: 0.2rem; }
+.hud-fn-chip-named .chip-name { font-family: 'Inter', system-ui, sans-serif; font-size: 0.56rem; font-weight: 500; opacity: 0.75; }
+
+/* Nomes completos nos exemplos e nas tabelas: o texto quebra linha em vez de
+   ser cortado com reticências; as fórmulas rolam na horizontal se não couberem. */
+#preset-gallery .truncate:not(.preset-math):not([class*="create-"]),
+#regions-table .truncate {
+  white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere;
+}
+#preset-gallery .preset-math, #preset-gallery [class*="create-"].truncate {
+  text-overflow: clip; overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
+}
+
+@media (max-width: 767px) {
+  /* Alça da gaveta acompanha a rolagem */
+  .sheet-drag-handle-bar { position: sticky; top: 0; z-index: 7; }
+}
+/* Seletor de módulos: uma faixa horizontal com rolagem no celular e em telas
+   baixas (celular deitado), em vez de uma grade de 4 linhas */
+@media (max-width: 767px), (max-height: 600px) {
+  .module-switcher {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(9.5rem, 46%);
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin;
+    padding-bottom: 0.35rem;
+  }
+  .module-pill-btn { scroll-snap-align: start; }
+  #panel-scroll { padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px)); }
+}
+/* Celular deitado e telas baixas: painel um pouco mais estreito e dicas do palco enxutas */
+@media (min-width: 768px) and (max-width: 1023px) {
+  #ui-panel { width: min(410px, 46vw); }
+}
+@media (max-height: 520px) {
+  #lbl-stage-hint { display: none !important; }
+  #stage-live-pill { max-width: 55%; }
 }
 
 /* ---- Janela de feedback e contribuição (js/feedback.js) ---- */

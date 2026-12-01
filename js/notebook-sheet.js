@@ -15,6 +15,7 @@ import { activeModule } from './modules/registry.js';
 import { getNotebookSnapshot } from './notebook.js';
 import { setStep } from './ui.js';
 import { langKey } from './lang.js';
+import { moduleFullName } from './catalog.js';
 
 const RULE = 32;            // distância entre as pautas, em px (igual ao CSS)
 const PEN_SPEED = 520;      // px por segundo com que a "caneta" percorre a linha
@@ -87,7 +88,7 @@ function headerText() {
   const dict = I18N[state.lang] || I18N.pt;
   const mod = activeModule();
   return {
-    title: dict[mod.i18n.title] || mod.id,
+    title: moduleFullName(mod.id) || dict[mod.i18n.title] || mod.id,
     step: `${txt().step} ${state.step} — ${dict[`${mod.i18n.stepPrefix}${state.step}`] || ''}`
   };
 }

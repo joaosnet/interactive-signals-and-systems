@@ -267,7 +267,9 @@ export function calculateZData(presetKey = 'exp', aVal = 0.8, w0Val = 0.8, custo
     magPolar,
     inROC,
     hasDTFT,
-    stability
+    stability,
+    // Frações parciais do sinal montado pelo aluno (null nos pares prontos)
+    residues: built.residues || null
   };
 }
 
