@@ -4,7 +4,7 @@
 
 # Señales y Sistemas de Forma Interactiva
 
-Laboratorio interactivo para convolución continua, descomposición en series de Fourier y transformada de Fourier en tiempo continuo (CTFT) en el espacio tridimensional $(t, \tau, z)$ y $(t, \omega, z)$.
+Laboratorio interactivo en 3D para el núcleo de la asignatura de Señales y Sistemas, en ocho módulos: convolución continua y discreta, serie de Fourier, transformadas de Fourier en tiempo continuo y en tiempo discreto (CTFT y DTFT), DFT/FFT y las transformadas de Laplace y Z.
 
 [![Live Demo](https://img.shields.io/badge/Live_Demo-joaosnet.github.io-090b10?style=flat-square&logo=github)](https://joaosnet.github.io/interactive-signals-and-systems/)
 [![Motor Gráfico](https://img.shields.io/badge/Motor-Canvas_2D-00449e?style=flat-square)](https://developer.mozilla.org/docs/Web/API/Canvas_API)
@@ -187,7 +187,6 @@ Recursos del módulo:
 - **Tema Dark Technical**: Entorno oscuro antirreflejo (`#090b10`) para sesiones prolongadas de laboratorio.
 - **Arquitectura Móvil**: Diseño responsivo con panel deslizable inferior (*bottom-sheet*) que se desplaza como un solo bloque (nada queda cortado), selector de módulos en franja horizontal, navegación táctil orbital 3D, teclado matemático virtual (`⌨`), barra rápida de funciones (`u(t)`, `rect(t)`, `tri(t)`, `δ(t)`, `sinc(t)`) y selector de teclado nativo (`Abc`).
 - **Modo Zen (`Z`)**: Oculta paneles laterales para dedicar el 100% de la pantalla al escenario 3D.
-- **Soporte Multilingüe**: Interfaz con conmutación en tiempo real y almacenamiento de preferencias locales (`localStorage`).
 - **Cuaderno en Foco**: El botón "Abrir cuaderno" saca la deducción del panel y la pone en el lugar del escenario, como una hoja rayada en la que cada línea se escribe a mano, con el bolígrafo siguiendo el trazo. Cambiar de paso es una página nueva; mover el deslizador actualiza los números en el lugar.
 - **Cuaderno con Todos los Pasos**: Cada paso trae la deducción completa, una manipulación por línea (Euler, integración por partes, completar el cuadrado, simetrías, series geométricas...), con un comentario que explica el porqué y, al final, las cuentas con los números del momento.
 - **Capas por Módulo**: El botón *Capas* lista las partes de la escena del módulo activo (núcleo de la CTFT, superficie |X(s)|, ROC, armónicos...) y las comunes a todas las escenas; cada una se enciende y apaga, y la elección queda guardada.
@@ -201,12 +200,16 @@ Recursos del módulo:
 | Tecla | Acción |
 | :--- | :--- |
 | `Espacio` | Reproducir o pausar simulación |
-| `1`, `2`, `3`, `4` | Salto directo a los pasos 1 a 4 de Convolución |
+| `1`, `2`, `3`, `4` | Salto directo a los pasos 1 a 4 del módulo activo |
 | `[` / `]` | Alternar módulo: Convolución $\to$ Convolución Discreta $\to$ Fourier $\to$ CTFT $\to$ DTFT $\to$ DFT $\to$ Laplace $\to$ Z |
 | `Z` | Alternar modo pantalla completa / Zen |
-| `M` | Activar o desactivar sintetizador Web Audio |
-| `←` / `→` | Ajuste fino del parámetro de tiempo $t$ o frecuencia $\omega$ |
-| `Esc` | Cerrar ventana emergente o panel flotante |
+| `M` | Activar o desactivar el sintetizador Web Audio (módulo de serie de Fourier) |
+| `←` / `→` | Ajuste fino del deslizador del módulo activo ($t$, $\omega$, $n$, $\sigma$...) |
+| `Esc` | Cerrar el editor de señal, el cuaderno en foco o el panel flotante abierto |
+| `Ctrl` (o `⌘`) + `Enter` | Aplicar la expresión escrita en el editor de señal |
+| `Alt` + `+` / `-` / `0` | Aumentar, reducir o restablecer el tamaño de la fuente |
+| `Alt` + `C` | Activar o desactivar el alto contraste |
+| `Alt` + `R` | Activar o desactivar la reducción de movimiento |
 
 ---
 
@@ -279,10 +282,7 @@ Con Python 3:
 python -m http.server 3000
 ```
 
-Enlaces directos a módulos:
-- `http://localhost:3000/#convolution`
-- `http://localhost:3000/#fourier`
-- `http://localhost:3000/#ctft`
+Después abra `http://localhost:3000`. Cada módulo tiene su propia dirección: añada `#convolution`, `#dconv`, `#fourier`, `#ctft`, `#dtft`, `#dft`, `#laplace` o `#z` (p. ej. `http://localhost:3000/#dft`). El servidor Node escucha en `127.0.0.1:3000` por defecto; las variables de entorno `PORT` y `HOST` lo cambian.
 
 ---
 
