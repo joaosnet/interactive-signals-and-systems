@@ -4,6 +4,7 @@
 
 import { state } from './state.js';
 import { init3DStage, updateScene3D } from './stage-3d.js';
+import { loadAcervo, loadCommunity } from './acervo.js';
 import { activeModule, moduleFromHash } from './modules/index.js';
 import { updateNotebookUI } from './notebook.js';
 import './feedback.js';
@@ -66,6 +67,10 @@ window.addEventListener('DOMContentLoaded', () => {
   const initial = moduleFromHash(window.location.hash);
   switchModule(initial.id);
   if (initial.id === 'convolution') setStep(4, false);
+
+  // Exemplos do Acervo chegam depois; a galeria é redesenhada quando terminam
+  loadAcervo(() => renderPresetGallery());
+  loadCommunity(() => renderPresetGallery());
 
   animationLoop();
 });

@@ -11,6 +11,7 @@
 //   widgets.js      rolagem, popovers, navegação por setas, gaveta do celular
 //   events.js       ligação dos eventos às ações
 
+import { findAcervoPreset } from './acervo.js';
 import { state } from './state.js';
 import { I18N } from './i18n.js';
 import { BUILTIN_CTFT_PRESETS } from './presets.js';
@@ -125,7 +126,9 @@ export function syncModuleSwitcher() {
 
 export function selectCTFTPreset(key) {
   const builtin = BUILTIN_CTFT_PRESETS[key];
-  const custom = !builtin ? (state.ctftCustomPresets || []).find(cp => cp.id === key) : null;
+  const custom = !builtin
+    ? ((state.ctftCustomPresets || []).find(cp => cp.id === key) || findAcervoPreset(key))
+    : null;
   const p = builtin || custom;
   if (!p) return;
 

@@ -120,3 +120,31 @@ export async function sendAnonymous(payload, { endpoint = FEEDBACK_ENDPOINT, fet
     return { ok: false, error: 'network' };
   }
 }
+
+// ---- Propostas ao Acervo ----
+// Um preset salvo no navegador vira uma nota do Acervo e chega ao GitHub como
+// issue com o rótulo proposta-acervo, pelo Worker (sem conta) ou pelo formulário.
+
+export const PROPOSAL = { template: 'acervo.yml', label: 'proposta-acervo', prefix: '[Acervo]' };
+
+export function proposalTitle(note) {
+  const m = /^titulo:\s*"?(.*?)"?\s*$/m.exec(String(note || ''));
+  const name = (m ? m[1] : 'Exemplo proposto').replace(/\\"/g, '"').slice(0, 70);
+  return `${PROPOSAL.prefix} ${name}`;
+}
+
+/** Link do formulário de proposta já preenchido (campos `nota` e `contexto` de acervo.yml). */
+export function buildProposalUrl({ note, context }) {
+  const params = new URLSearchParams({
+    template: PROPOSAL.template,
+    title: proposalTitle(note),
+    nota: String(note || '').slice(0, URL_MESSAGE_MAX),
+    contexto: context || ''
+  });
+  return `${REPO_URL}/issues/new?${params.toString()}`;
+}
+
+/** Corpo para o Worker: a nota vai num bloco ```markdown, que o Worker publica como está. */
+export function buildProposalPayload({ note, context }) {
+  return buildPayload({ type: 'acervo', message: `\`\`\`markdown\n${String(note || '').trim()}\n\`\`\``, context });
+}
