@@ -4,7 +4,7 @@
 
 # Sinais e Sistemas de Forma Interativa
 
-Laboratório interativo para convolução contínua, decomposição em séries de Fourier e transformada de Fourier de tempo contínuo (CTFT) no espaço tridimensional $(t, \tau, z)$ e $(t, \omega, z)$.
+Laboratório interativo em 3D para o núcleo da disciplina de Sinais e Sistemas, em oito módulos: convolução contínua e discreta, série de Fourier, transformadas de Fourier de tempo contínuo e de tempo discreto (CTFT e DTFT), DFT/FFT e as transformadas de Laplace e Z.
 
 [![Live Demo](https://img.shields.io/badge/Live_Demo-joaosnet.github.io-090b10?style=flat-square&logo=github)](https://joaosnet.github.io/interactive-signals-and-systems/)
 [![Motor Gráfico](https://img.shields.io/badge/Motor-Canvas_2D-00449e?style=flat-square)](https://developer.mozilla.org/docs/Web/API/Canvas_API)
@@ -187,7 +187,6 @@ Recursos do módulo:
 - **Tema Dark Technical**: Ambiente escuro de baixo brilho (`#090b10`) para trabalho prolongado em laboratório.
 - **Experiência Móvel**: Layout com painel retrátil inferior (*bottom-sheet*) que rola como um bloco único (nada fica cortado), seletor de módulos em faixa horizontal, gestos de toque na órbita 3D, teclado matemático virtual (`⌨`), barra rápida de funções (`u(t)`, `rect(t)`, `tri(t)`, `δ(t)`, `sinc(t)`) e alternância para teclado nativo (`Abc`).
 - **Modo Zen (`Z`)**: Oculta barras laterais e dedica 100% da viewport ao palco 3D.
-- **Interface Bilíngue**: Suporte a Inglês e Português do Brasil com armazenamento local de preferências (`localStorage`).
 - **Caderno em Foco**: O botão "Abrir caderno" tira a dedução do painel e a põe no lugar do palco, como uma folha pautada em que cada linha é escrita à mão, com a caneta acompanhando o traço. Trocar de passo vira uma página nova; mexer no slider atualiza os números no lugar.
 - **Caderno com Todos os Passos**: Cada passo traz a dedução inteira, uma manipulação por linha (Euler, integração por partes, completar quadrado, simetrias, séries geométricas...), com um comentário explicando o porquê e, no fim, as contas com os números do momento.
 - **Camadas por Módulo**: O botão *Camadas* lista as partes da cena do módulo ativo (núcleo da CTFT, superfície |X(s)|, ROC, harmônicas...) e as comuns a todas as cenas; cada uma liga e desliga, e a escolha fica salva.
@@ -201,12 +200,16 @@ Recursos do módulo:
 | Tecla | Função |
 | :--- | :--- |
 | `Espaço` | Reproduzir ou pausar o loop de simulação |
-| `1`, `2`, `3`, `4` | Salto direto para as etapas 1 a 4 da Convolução |
+| `1`, `2`, `3`, `4` | Salto direto para as etapas 1 a 4 do módulo ativo |
 | `[` / `]` | Alternar módulo: Convolução $\to$ Convolução Discreta $\to$ Fourier $\to$ CTFT $\to$ DTFT $\to$ DFT $\to$ Laplace $\to$ Z |
 | `Z` | Alternar tela cheia / Modo Zen |
-| `M` | Ligar ou desligar sintetizador de áudio Web Audio |
-| `←` / `→` | Ajuste incremental do parâmetro de tempo $t$ ou frequência $\omega$ |
-| `Esc` | Fechar modal ou popover ativo |
+| `M` | Ligar ou desligar o sintetizador Web Audio (módulo de série de Fourier) |
+| `←` / `→` | Ajuste incremental do slider do módulo ativo ($t$, $\omega$, $n$, $\sigma$...) |
+| `Esc` | Fechar o editor de sinal, o caderno em foco ou o popover aberto |
+| `Ctrl` (ou `⌘`) + `Enter` | Aplicar a expressão digitada no editor de sinal |
+| `Alt` + `+` / `-` / `0` | Aumentar, diminuir ou restaurar o tamanho da fonte |
+| `Alt` + `C` | Ligar ou desligar o alto contraste |
+| `Alt` + `R` | Ligar ou desligar a redução de movimento |
 
 ---
 
@@ -279,10 +282,7 @@ Ou servidor local via Python 3:
 python -m http.server 3000
 ```
 
-Acesso direto por âncoras de rota:
-- `http://localhost:3000/#convolution`
-- `http://localhost:3000/#fourier`
-- `http://localhost:3000/#ctft`
+Depois abra `http://localhost:3000`. Cada módulo tem endereço próprio: acrescente `#convolution`, `#dconv`, `#fourier`, `#ctft`, `#dtft`, `#dft`, `#laplace` ou `#z` (ex.: `http://localhost:3000/#dft`). O servidor Node escuta em `127.0.0.1:3000` por padrão; as variáveis de ambiente `PORT` e `HOST` mudam isso.
 
 ---
 

@@ -1,7 +1,7 @@
 {
-  "name": "3D Signals & Systems Lab — Convolution & Fourier Analysis",
+  "name": "3D Signals & Systems Lab — Convolution, Fourier, Laplace & Z",
   "short_name": "Signals 3D",
-  "description": "Laboratório interativo 3D para Convolução Contínua, Série de Fourier e Transformada de Fourier (CTFT) em tempo real.",
+  "description": "Laboratório interativo 3D de Sinais e Sistemas em oito módulos: convolução contínua e discreta, série de Fourier, transformadas de Fourier (CTFT, DTFT e DFT/FFT), Laplace e Z.",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#ffffff",

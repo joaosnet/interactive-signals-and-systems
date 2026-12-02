@@ -4,7 +4,7 @@
 
 # Interactive Signals and Systems
 
-Interactive laboratory for continuous-time convolution, Fourier series decomposition, and continuous-time Fourier transforms in three-dimensional space $(t, \tau, z)$ and $(t, \omega, z)$.
+Interactive 3D laboratory for the core of a Signals and Systems course, in eight modules: continuous and discrete convolution, Fourier series, the continuous-time and discrete-time Fourier transforms (CTFT and DTFT), the DFT/FFT, and the Laplace and Z transforms.
 
 [![Live Demo](https://img.shields.io/badge/Live_Demo-joaosnet.github.io-090b10?style=flat-square&logo=github)](https://joaosnet.github.io/interactive-signals-and-systems/)
 [![Engine](https://img.shields.io/badge/Engine-Canvas_2D-00449e?style=flat-square)](https://developer.mozilla.org/docs/Web/API/Canvas_API)
@@ -187,7 +187,6 @@ Module features:
 - **Dark Technical Theme**: Low-glare dark environment (`#090b10`) for laboratory and low-light workstation usage.
 - **Mobile Architecture**: Responsive bottom-sheet layout that scrolls as a single block (nothing gets cut off), a horizontally scrolling module selector, with touch orbit gestures, a docked MathLive virtual keyboard (`⌨`), quick function chips (`u(t)`, `rect(t)`, `tri(t)`, `δ(t)`, `sinc(t)`), and native system keyboard toggle (`Abc`).
 - **Zen Focus Mode (`Z`)**: Minimizes panels to leave 100% of the screen dedicated to the 3D stage.
-- **Bilingual System**: English and Brazilian Portuguese interface switching with persistent preferences via `localStorage`.
 - **Notebook in Focus**: The "Open notebook" button moves the derivation out of the panel and onto the stage area, as a ruled sheet where each line is handwritten with the pen following the stroke. Changing steps turns the page; moving the slider updates the numbers in place.
 - **Notebook with Every Step**: Each step carries the whole derivation, one manipulation per line (Euler, integration by parts, completing the square, symmetries, geometric series...), with a comment explaining why and, at the end, the arithmetic with the current numbers.
 - **Per-Module Layers**: The *Layers* button lists the scene parts of the active module (CTFT kernel, |X(s)| surface, ROC, harmonics...) plus the ones shared by every scene; each toggles on and off and the choice is saved.
@@ -201,12 +200,16 @@ Module features:
 | Key | Action |
 | :--- | :--- |
 | `Space` | Play or pause simulation loop |
-| `1`, `2`, `3`, `4` | Direct jump to Convolution steps 1 through 4 |
+| `1`, `2`, `3`, `4` | Jump straight to steps 1 through 4 of the active module |
 | `[` / `]` | Cycle modules: Convolution $\to$ Discrete Convolution $\to$ Fourier $\to$ CTFT $\to$ DTFT $\to$ DFT $\to$ Laplace $\to$ Z |
 | `Z` | Toggle Zen full-screen mode |
-| `M` | Toggle Web Audio synthesizer |
-| `←` / `→` | Incremental step of time parameter $t$ or frequency $\omega$ |
-| `Esc` | Close active modal dialog or popover |
+| `M` | Toggle the Web Audio synthesizer (Fourier series module) |
+| `←` / `→` | Step the active module's slider ($t$, $\omega$, $n$, $\sigma$...) |
+| `Esc` | Close the signal editor, the notebook in focus or the open popover |
+| `Ctrl` (or `⌘`) + `Enter` | Apply the expression typed in the signal editor |
+| `Alt` + `+` / `-` / `0` | Increase, decrease or reset the font size |
+| `Alt` + `C` | Toggle high contrast |
+| `Alt` + `R` | Toggle reduced motion |
 
 ---
 
@@ -279,10 +282,7 @@ Or run with Python 3:
 python -m http.server 3000
 ```
 
-Access the modules directly:
-- `http://localhost:3000/#convolution`
-- `http://localhost:3000/#fourier`
-- `http://localhost:3000/#ctft`
+Then open `http://localhost:3000`. Each module has its own address: append `#convolution`, `#dconv`, `#fourier`, `#ctft`, `#dtft`, `#dft`, `#laplace` or `#z` (e.g. `http://localhost:3000/#dft`). The Node server listens on `127.0.0.1:3000` by default; set the `PORT` and `HOST` environment variables to change it.
 
 ---
 
