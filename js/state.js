@@ -162,7 +162,7 @@ export const state = {
   ctftDecay: 1.0,
   ctftBridgeT0: 4.0,
   ctftCustomPresets: initialCTFTCustomPresets,
-  // Exemplos do Acervo (notas do Obsidian publicadas em acervo/), por módulo
+  // Exemplos do Acervo (notas do Obsidian publicadas em acervo.json), por módulo
   acervoPresets: { convolution: [], fourier: [], ctft: [] },
   // Propostas abertas no GitHub (issues proposta-acervo), ainda não revisadas
   communityPresets: { convolution: [], fourier: [], ctft: [] },

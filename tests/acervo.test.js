@@ -5,15 +5,15 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import {
-  parseNote, parseYaml, validateNote, noteToPreset, presetsByModule, regionPredicate, isBuiltinMirror
+  parseNote, parseYaml, validateNote, noteToPreset, presetsByModule, regionPredicate, isBuiltinMirror, notesFromBundle
 } from '../js/acervo-core.js';
 import { compileSignalExpr, detectSupportAndRegions, makeConvolver } from '../js/math-engine.js';
 import { BUILTIN_CONV_PRESETS, BUILTIN_FOURIER_PRESETS, BUILTIN_CTFT_PRESETS } from '../js/presets.js';
 import { buildNotes } from '../scripts/presets-para-acervo.mjs';
-import { isPublic } from '../scripts/acervo-sync.mjs';
+import { isPublic, buildBundle } from '../scripts/acervo-sync.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const ACERVO = path.join(ROOT, 'acervo');
+const ACERVO = path.join(ROOT, 'acervo.json');
 
 const NOTA = `---
 id: conv-ex8
@@ -35,11 +35,10 @@ tags: [MA2, exponencial, pulso]
 `;
 
 function loadPublishedNotes() {
-  const index = JSON.parse(fs.readFileSync(path.join(ACERVO, 'index.json'), 'utf8'));
-  return index.notas.map((entry) => {
-    const { props, body } = parseNote(fs.readFileSync(path.join(ACERVO, entry.path), 'utf8'));
-    return { path: entry.path, entry, props, body };
-  });
+  const bundle = JSON.parse(fs.readFileSync(ACERVO, 'utf8'));
+  const notes = notesFromBundle(bundle);
+  assert.equal(notes.length, bundle.notas.length, 'acervo.json tem entradas que não são notas válidas');
+  return notes.map((n, i) => ({ ...n, entry: bundle.notas[i] }));
 }
 
 test('Acervo: lê propriedades com comentários, aspas com ":", listas inline e lista de mapas', () => {
@@ -121,7 +120,7 @@ test('Acervo: os 62 exemplos embutidos geram notas válidas e públicas', async 
   }
 });
 
-test('Acervo publicado: índice e notas batem, sem erro e sem material privado', { skip: !fs.existsSync(path.join(ACERVO, 'index.json')) }, () => {
+test('Acervo publicado: acervo.json válido, sem erro e sem material privado', { skip: !fs.existsSync(ACERVO) }, () => {
   const notes = loadPublishedNotes();
   const ids = new Set();
   for (const n of notes) {
@@ -133,7 +132,7 @@ test('Acervo publicado: índice e notas batem, sem erro e sem material privado',
   }
 });
 
-test('Acervo publicado: notas dos exemplos embutidos têm as mesmas entradas do código', { skip: !fs.existsSync(path.join(ACERVO, 'index.json')) }, () => {
+test('Acervo publicado: notas dos exemplos embutidos têm as mesmas entradas do código', { skip: !fs.existsSync(ACERVO) }, () => {
   const byId = new Map(loadPublishedNotes().map((n) => [n.props.id, n.props]));
   for (const [key, p] of Object.entries(BUILTIN_CONV_PRESETS)) {
     const n = byId.get(`sim-conv-${key.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`);
@@ -154,7 +153,7 @@ test('Acervo publicado: notas dos exemplos embutidos têm as mesmas entradas do 
   }
 });
 
-test('Acervo publicado: a resposta de cada convolução bate com a integral numérica', { skip: !fs.existsSync(path.join(ACERVO, 'index.json')) }, () => {
+test('Acervo publicado: a resposta de cada convolução bate com a integral numérica', { skip: !fs.existsSync(ACERVO) }, () => {
   const notes = loadPublishedNotes().filter((n) => n.props.modulo === 'convolucao' && Array.isArray(n.props.resposta) && n.props.x && n.props.h);
   for (const n of notes) {
     const fnX = compileSignalExpr(String(n.props.x));
@@ -236,4 +235,16 @@ test('Proposta aprovada: status vira revisado e o resto da nota fica igual', asy
   const approved = approveNoteText(note);
   assert.equal(parseNote(approved).props.status, 'revisado');
   assert.equal(approved.replace('status: revisado', ''), note.replace('status: proposta-usuario', ''));
+});
+
+test('Acervo: acervo.json guarda o texto completo e volta igual pelo leitor do site', () => {
+  const bundle = buildBundle([
+    { rel: 'convolucao/conv-ex8.md', text: NOTA.replace(/\n/g, '\r\n'), props: parseNote(NOTA).props }
+  ]);
+  assert.deepEqual(bundle.notas.map((n) => [n.path, n.id, n.modulo]), [['convolucao/conv-ex8.md', 'conv-ex8', 'convolucao']]);
+  const [note] = notesFromBundle(JSON.parse(JSON.stringify(bundle)));
+  assert.deepEqual(note.props, parseNote(NOTA).props);
+  assert.equal(note.body, parseNote(NOTA).body);
+  assert.deepEqual(notesFromBundle({ notas: [{ path: '../x.txt', texto: NOTA }, null, { path: 'a.md' }] }), []);
+  assert.deepEqual(notesFromBundle(null), []);
 });
