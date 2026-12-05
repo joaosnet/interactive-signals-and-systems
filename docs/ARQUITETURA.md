@@ -158,9 +158,9 @@ de notas do Obsidian com propriedades no topo (`id`, `tipo`, `modulo`,
 | Parte | Arquivo | Papel |
 | --- | --- | --- |
 | Núcleo | `js/acervo-core.js` | Lê o YAML das notas, valida e converte em presets de convolução, série e CTFT. Puro, testado no Node. |
-| Carregamento | `js/acervo.js` | Busca `acervo/index.json` e as notas depois que a página abre; sem acervo, nada muda. |
+| Carregamento | `js/acervo.js` | Busca `acervo.json` (um arquivo com todas as notas públicas) depois que a página abre; sem ele, nada muda. |
 | Galerias | `js/ui/gallery.js` | Mostra as notas com o selo "Acervo" e "a revisar" quando a solução não é do professor. |
-| Cópia | `scripts/acervo-sync.mjs` | Copia do vault só as notas com `publico: sim` e gera o índice. |
+| Cópia | `scripts/acervo-sync.mjs` | Lê o vault e grava em `acervo.json` só as notas com `publico: sim`, com o texto completo de cada uma. |
 | Espelho | `scripts/presets-para-acervo.mjs` | Cria no vault uma nota para cada exemplo embutido (`sim-*`). |
 
 Notas `sim-*` não aparecem duas vezes na galeria: o exemplo embutido continua

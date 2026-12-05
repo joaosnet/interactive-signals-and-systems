@@ -391,3 +391,17 @@ export function communityPresets(issues) {
   }
   return out;
 }
+
+/** Notas de acervo.json no formato { path, props, body }; entradas inválidas são ignoradas. */
+export function notesFromBundle(bundle) {
+  const list = Array.isArray(bundle?.notas) ? bundle.notas : [];
+  return list.map((entry) => {
+    if (!entry || typeof entry.texto !== 'string' || !/\.md$/i.test(entry.path || '')) return null;
+    try {
+      const { props, body } = parseNote(entry.texto);
+      return { path: entry.path, props, body };
+    } catch (e) {
+      return null;
+    }
+  }).filter(Boolean);
+}

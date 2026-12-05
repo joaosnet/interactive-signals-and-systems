@@ -1,0 +1,407 @@
+{
+ "gerado": "scripts/acervo-sync.mjs (não edite: edite a nota no Obsidian e sincronize)",
+ "notas": [
+  {
+   "path": "convolucao/conv-tpl-convolucao.md",
+   "id": "conv-tpl-convolucao",
+   "modulo": "convolucao",
+   "texto": "---\nid: conv-tpl-convolucao\ntipo: template\nmodulo: convolucao\norigem: \"Caderno de Templates Formais - MA2.md, Template 4\"\nstatus: a-revisar\npublico: sim\ntags:\n  - MA2\n  - convolucao\n  - template\n---\n\n# Template 4 — Integral de convolução contínua\n\n> [!note] Template de resolução\n> Estrutura extraída do [[Caderno de Templates Formais - MA2]] (Template 4) e da [[Folha A4 - MA2]]. É um roteiro de escrita, não uma questão: não tem `resposta`. Status `a-revisar` porque foi montado a partir das correções do professor, não copiado de um gabarito dele.\n\n## Roteiro\n\n**Passo 1 — Definição.**\n$$y(t)=x(t)*h(t)=\\int_{-\\infty}^{\\infty}x(\\tau)\\,h(t-\\tau)\\,d\\tau$$\n\n**Passo 2 — Inversão e deslocamento.** Esboçar $x(\\tau)$ fixo; refletir $h(\\tau)\\to h(-\\tau)$; deslocar para $h(t-\\tau)$ (o ponto $c$ de $h$ vai para $t-c$).\n\n**Passo 3 — Tabela de intervalos (obrigatória).**\n\n| Intervalo de $t$ | Sobreposição | Limites | $y(t)$ |\n| :---: | :--- | :---: | :---: |\n| $t<t_1$ | nenhuma | — | $0$ |\n| $t_1\\le t<t_2$ | entrada parcial | $\\int_{a(t)}^{b(t)}$ | $y_1(t)$ |\n| $t_2\\le t<t_3$ | total / platô | $\\int_{c}^{d}$ | $y_2(t)$ |\n| $t_3\\le t<t_4$ | saída parcial | $\\int_{e(t)}^{f}$ | $y_3(t)$ |\n| $t\\ge t_4$ | fim | — | $0$ |\n\n**Passo 4 — Teste de fronteira.** $y_1(t_2)\\stackrel{?}{=}y_2(t_2)$, $y_2(t_3)\\stackrel{?}{=}y_3(t_3)$. Salto sem impulso ⇒ revisar a integração.\n\n**Passo 5 — Regras de conferência.** Suporte: $x$ em $[a,b]$, $h$ em $[c,d]$ ⇒ $y$ em $[a+c,\\,b+d]$. Deslocamento: $x(t-t_1)*h(t-t_2)=y(t-t_1-t_2)$.\n\n**Conclusão.** Escrever $y(t)$ por trechos (chaves) e esboçar.\n"
+  },
+  {
+   "path": "convolucao/sim-conv-ex1.md",
+   "id": "sim-conv-ex1",
+   "modulo": "convolucao",
+   "texto": "---\nid: sim-conv-ex1\ntipo: exemplo\nmodulo: convolucao\norigem: \"Simulador interativo, exemplo embutido \\\"ex1\\\"\"\nstatus: revisado\npublico: sim\ntitulo: \"Exemplo #1 / #2: Exponencial e Degrau u(t)\"\nsimulador: \"convolution/ex1\"\nx: \"e^(-t)*u(t)\"\nh: \"u(t)\"\nresposta_tex:\n  - quando: \"t < 0\"\n    y: \"0\"\n  - quando: \"t \\\\ge 0\"\n    y: \"1 - e^{-t}\"\ntags: [simulador, convolucao]\n---\n\n# Exemplo #1 / #2: Exponencial e Degrau u(t)\n\n**Conclusão.**\n\n$$\ny(t)=\\begin{cases}\n0, & t < 0 \\\\\n1 - e^{-t}, & t \\ge 0\n\\end{cases}\n$$\n\n[Abrir no simulador](https://joaosnet.github.io/interactive-signals-and-systems/#convolution)\n"
+  },
+  {
+   "path": "convolucao/sim-conv-ex5.md",
+   "id": "sim-conv-ex5",
+   "modulo": "convolucao",
+   "texto": "---\nid: sim-conv-ex5\ntipo: exemplo\nmodulo: convolucao\norigem: \"Simulador interativo, exemplo embutido \\\"ex5\\\"\"\nstatus: revisado\npublico: sim\ntitulo: \"Exemplo #5: Pulso [-1,1] e Rampa t/3\"\nsimulador: \"convolution/ex5\"\nx: \"u(t+1)-u(t-1)\"\nh: \"(t/3)*(u(t)-u(t-3))\"\nresposta_tex:\n  - quando: \"t < -1\"\n    y: \"0\"\n  - quando: \"-1 \\\\le t < 1\"\n    y: \"\\\\frac{(t+1)^2}{6}\"\n  - quando: \"1 \\\\le t < 2\"\n    y: \"\\\\frac{2t}{3}\"\n  - quando: \"2 \\\\le t \\\\le 4\"\n    y: \"\\\\frac{9 - (t-1)^2}{6}\"\n  - quando: \"t > 4\"\n    y: \"0\"\ntags: [simulador, convolucao]\n---\n\n# Exemplo #5: Pulso [-1,1] e Rampa t/3\n\n**Conclusão.**\n\n$$\ny(t)=\\begin{cases}\n0, & t < -1 \\\\\n\\frac{(t+1)^2}{6}, & -1 \\le t < 1 \\\\\n\\frac{2t}{3}, & 1 \\le t < 2 \\\\\n\\frac{9 - (t-1)^2}{6}, & 2 \\le t \\le 4 \\\\\n0, & t > 4\n\\end{cases}\n$$\n\n[Abrir no simulador](https://joaosnet.github.io/interactive-signals-and-systems/#convolution)\n"
+  },
+  {
+   "path": "convolucao/sim-conv-ex7.md",
+   "id": "sim-conv-ex7",
+   "modulo": "convolucao",
+   "texto": "---\nid: sim-conv-ex7\ntipo: exemplo\nmodulo: convolucao\norigem: \"Simulador interativo, exemplo embutido \\\"ex7\\\"\"\nstatus: revisado\npublico: sim\ntitulo: \"Exemplo #7: Pulso Dipolo e Rampa t/2\"\nsimulador: \"convolution/ex7\"\nx: \"2*(u(t+1)-u(t)) - 2*(u(t)-u(t-1))\"\nh: \"(t/2)*(u(t)-u(t-2))\"\nresposta_tex:\n  - quando: \"t < -1\"\n    y: \"0\"\n  - quando: \"-1 \\\\le t < 0\"\n    y: \"\\\\frac{(t+1)^2}{2}\"\n  - quando: \"0 \\\\le t < 1\"\n    y: \"-\\\\frac{t^2}{2} + t + \\\\frac{1}{2}\"\n  - quando: \"1 \\\\le t < 2\"\n    y: \"-\\\\frac{t^2}{2} - t + \\\\frac{5}{2}\"\n  - quando: \"2 \\\\le t \\\\le 3\"\n    y: \"\\\\frac{(t-1)^2}{2} - 2\"\n  - quando: \"t > 3\"\n    y: \"0\"\ntags: [simulador, convolucao]\n---\n\n# Exemplo #7: Pulso Dipolo e Rampa t/2\n\n**Conclusão.**\n\n$$\ny(t)=\\begin{cases}\n0, & t < -1 \\\\\n\\frac{(t+1)^2}{2}, & -1 \\le t < 0 \\\\\n-\\frac{t^2}{2} + t + \\frac{1}{2}, & 0 \\le t < 1 \\\\\n-\\frac{t^2}{2} - t + \\frac{5}{2}, & 1 \\le t < 2 \\\\\n\\frac{(t-1)^2}{2} - 2, & 2 \\le t \\le 3 \\\\\n0, & t > 3\n\\end{cases}\n$$\n\n[Abrir no simulador](https://joaosnet.github.io/interactive-signals-and-systems/#convolution)\n"
+  },
+  {
+   "path": "convolucao/sim-conv-ex8.md",
+   "id": "sim-conv-ex8",
+   "modulo": "convolucao",
+   "texto": "---\nid: sim-conv-ex8\ntipo: exemplo\nmodulo: convolucao\norigem: \"Simulador interativo, exemplo embutido \\\"ex8\\\"\"\nstatus: revisado\npublico: sim\ntitulo: \"Exemplo #8: Exponencial e Pulso [0, 3]\"\nsimulador: \"convolution/ex8\"\nx: \"e^(-t)*u(t)\"\nh: \"u(t)-u(t-3)\"\nresposta_tex:\n  - quando: \"t < 0\"\n    y: \"0\"\n  - quando: \"0 \\\\le t \\\\le 3\"\n    y: \"1 - e^{-t}\"\n  - quando: \"t > 3\"\n    y: \"e^{-(t-3)} - e^{-t}\"\ntags: [simulador, convolucao]\n---\n\n# Exemplo #8: Exponencial e Pulso [0, 3]\n\n**Conclusão.**\n\n$$\ny(t)=\\begin{cases}\n0, & t < 0 \\\\\n1 - e^{-t}, & 0 \\le t \\le 3 \\\\\ne^{-(t-3)} - e^{-t}, & t > 3\n\\end{cases}\n$$\n\n[Abrir no simulador](https://joaosnet.github.io/interactive-signals-and-systems/#convolution)\n"
+  },
+  {
+   "path": "convolucao/sim-conv-lathi25.md",
+   "id": "sim-conv-lathi25",
+   "modulo": "convolucao",
+   "texto": "---\nid: sim-conv-lathi25\ntipo: exemplo\nmodulo: convolucao\norigem: \"Simulador interativo, exemplo embutido \\\"lathi25\\\"\"\nstatus: revisado\npublico: sim\ntitulo: \"Lathi Ex. 2.5: Duas Exponenciais Causais\"\nsimulador: \"convolution/lathi25\"\nx: \"e^(-t)*u(t)\"\nh: \"e^(-2*t)*u(t)\"\nresposta_tex:\n  - quando: \"t < 0\"\n    y: \"0\"\n  - quando: \"t \\\\ge 0\"\n    y: \"e^{-t} - e^{-2t}\"\ntags: [simulador, convolucao]\n---\n\n# Lathi Ex. 2.5: Duas Exponenciais Causais\n\n**Conclusão.**\n\n$$\ny(t)=\\begin{cases}\n0, & t < 0 \\\\\ne^{-t} - e^{-2t}, & t \\ge 0\n\\end{cases}\n$$\n\n[Abrir no simulador](https://joaosnet.github.io/interactive-signals-and-systems/#convolution)\n"
+  },
+  {
+   "path": "convolucao/sim-conv-two-rect.md",
+   "id": "sim-conv-two-rect",
+   "modulo": "convolucao",
+   "texto": "---\nid: sim-conv-two-rect\ntipo: exemplo\nmodulo: convolucao\norigem: \"Simulador interativo, exemplo embutido \\\"two_rect\\\"\"\nstatus: revisado\npublico: sim\ntitulo: \"Dois Pulsos (Prova): Dois Pulsos [0, 2] → Triângulo\"\nsimulador: \"convolution/two_rect\"\nx: \"u(t)-u(t-2)\"\nh: \"u(t)-u(t-2)\"\nresposta_tex:\n  - quando: \"t < 0\"\n    y: \"0\"\n  - quando: \"0 \\\\le t < 2\"\n    y: \"t\"\n  - quando: \"2 \\\\le t \\\\le 4\"\n    y: \"4 - t\"\n  - quando: \"t > 4\"\n    y: \"0\"\ntags: [simulador, convolucao]\n---\n\n# Dois Pulsos (Prova): Dois Pulsos [0, 2] → Triângulo\n\n**Conclusão.**\n\n$$\ny(t)=\\begin{cases}\n0, & t < 0 \\\\\nt, & 0 \\le t < 2 \\\\\n4 - t, & 2 \\le t \\le 4 \\\\\n0, & t > 4\n\\end{cases}\n$$\n\n[Abrir no simulador](https://joaosnet.github.io/interactive-signals-and-systems/#convolution)\n"
+  },
+  {
+   "path": "ctft/sim-ctft-bilateral-exp.md",
+   "id": "sim-ctft-bilateral-exp",
+   "modulo": "ctft",
+   "texto": "---\nid: sim-ctft-bilateral-exp\ntipo: exemplo\nmodulo: ctft\norigem: \"Simulador interativo, exemplo embutido \\\"bilateral_exp\\\"\"\nstatus: revisado\npublico: sim\ntitulo: \"Exponencial Bilateral\"\nsimulador: \"ctft/bilateral_exp\"\nx: \"e^(-abs(t))\"\ntransformada_tex: \"\\\\frac{2}{1 + \\\\omega^2}\"\ntags: [simulador, transformada-de-fourier]\n---\n\n# Exponencial Bilateral\n\nx(t) = e^(-a|t|) ↔ X(ω) = 2a/(a² + ω²)\n\n[Abrir no simulador](https://joaosnet.github.io/interactive-signals-and-systems/#ctft)\n"
+  },
+  {
+   "path": "ctft/sim-ctft-bridge.md",
+   "id": "sim-ctft-bridge",
+   "modulo": "ctft",
+   "texto": "---\nid: sim-ctft-bridge\ntipo: exemplo\nmodulo: ctft\norigem: \"Simulador interativo, exemplo embutido \\\"bridge\\\"\"\nstatus: revisado\npublico: sim\ntitulo: \"Ponte de Khutoryansky (T₀ → ∞)\"\nsimulador: \"ctft/bridge\"\nx: \"rect(t)\"\ntransformada_tex: \"\\\\operatorname{sinc}(\\\\omega/2)\"\ntags: [simulador, transformada-de-fourier]\n---\n\n# Ponte de Khutoryansky (T₀ → ∞)\n\nTrem de pulsos com T₀ expansível mostrando raias adensando em sinc(ω)\n\n[Abrir no simulador](https://joaosnet.github.io/interactive-signals-and-systems/#ctft)\n"
+  },
+  {
+   "path": "ctft/sim-ctft-exp.md",
+   "id": "sim-ctft-exp",
+   "modulo": "ctft",
+   "texto": "---\nid: sim-ctft-exp\ntipo: exemplo\nmodulo: ctft\norigem: \"Simulador interativo, exemplo embutido \\\"exp\\\"\"\nstatus: revisado\npublico: sim\ntitulo: \"Exponencial Unilateral Real\"\nsimulador: \"ctft/exp\"\nx: \"e^(-t)*u(t)\"\ntransformada_tex: \"\\\\frac{1}{1 + j\\\\omega}\"\ntags: [simulador, transformada-de-fourier]\n---\n\n# Exponencial Unilateral Real\n\nx(t) = e^(-at)u(t) ↔ X(ω) = 1/(a + jω)\n\n[Abrir no simulador](https://joaosnet.github.io/interactive-signals-and-systems/#ctft)\n"
+  },
+  {
+   "path": "ctft/sim-ctft-gauss.md",
+   "id": "sim-ctft-gauss",
+   "modulo": "ctft",
+   "texto": "---\nid: sim-ctft-gauss\ntipo: exemplo\nmodulo: ctft\norigem: \"Simulador interativo, exemplo embutido \\\"gauss\\\"\"\nstatus: revisado\npublico: sim\ntitulo: \"Gaussiana (Autodual)\"\nsimulador: \"ctft/gauss\"\nx: \"e^(-pi*t^2)\"\ntransformada_tex: \"e^{-\\\\omega^2/4\\\\pi}\"\ntags: [simulador, transformada-de-fourier]\n---\n\n# Gaussiana (Autodual)\n\nx(t) = e^(-π(t/τ)²) ↔ X(ω) = τ e^(-(ωτ)²/4π)\n\n[Abrir no simulador](https://joaosnet.github.io/interactive-signals-and-systems/#ctft)\n"
+  },
+  {
+   "path": "ctft/sim-ctft-rect.md",
+   "id": "sim-ctft-rect",
+   "modulo": "ctft",
+   "texto": "---\nid: sim-ctft-rect\ntipo: exemplo\nmodulo: ctft\norigem: \"Simulador interativo, exemplo embutido \\\"rect\\\"\"\nstatus: revisado\npublico: sim\ntitulo: \"Pulso Retangular Canônico\"\nsimulador: \"ctft/rect\"\nx: \"rect(t/2)\"\ntransformada_tex: \"2\\\\operatorname{sinc}(\\\\omega)\"\ntags: [simulador, transformada-de-fourier]\n---\n\n# Pulso Retangular Canônico\n\nx(t) = rect(t/τ₀) ↔ X(ω) = τ₀ sinc(ωτ₀/2)\n\n[Abrir no simulador](https://joaosnet.github.io/interactive-signals-and-systems/#ctft)\n"
+  },
+  {
+   "path": "ctft/sim-ctft-sinc.md",
+   "id": "sim-ctft-sinc",
+   "modulo": "ctft",
+   "texto": "---\nid: sim-ctft-sinc\ntipo: exemplo\nmodulo: ctft\norigem: \"Simulador interativo, exemplo embutido \\\"sinc\\\"\"\nstatus: revisado\npublico: sim\ntitulo: \"Sinc (Dual do Retângulo)\"\nsimulador: \"ctft/sinc\"\nx: \"sinc(2*t)\"\ntransformada_tex: \"\\\\tfrac{\\\\pi}{2}\\\\operatorname{rect}(\\\\omega/4)\"\ntags: [simulador, transformada-de-fourier]\n---\n\n# Sinc (Dual do Retângulo)\n\nx(t) = sinc(Wt) ↔ X(ω) = (π/W) rect(ω/2W)\n\n[Abrir no simulador](https://joaosnet.github.io/interactive-signals-and-systems/#ctft)\n"
+  },
+  {
+   "path": "ctft/sim-ctft-tri.md",
+   "id": "sim-ctft-tri",
+   "modulo": "ctft",
+   "texto": "---\nid: sim-ctft-tri\ntipo: exemplo\nmodulo: ctft\norigem: \"Simulador interativo, exemplo embutido \\\"tri\\\"\"\nstatus: revisado\npublico: sim\ntitulo: \"Pulso Triangular Simétrico\"\nsimulador: \"ctft/tri\"\nx: \"tri(t)\"\ntransformada_tex: \"\\\\operatorname{sinc}^2(\\\\omega/2)\"\ntags: [simulador, transformada-de-fourier]\n---\n\n# Pulso Triangular Simétrico\n\nx(t) = tri(t/a) ↔ X(ω) = a sinc²(ωa/2)\n\n[Abrir no simulador](https://joaosnet.github.io/interactive-signals-and-systems/#ctft)\n"
+  },
+  {
+   "path": "dconv/sim-dconv-average.md",
+   "id": "sim-dconv-average",
+   "modulo": "dconv",
+   "texto": "---\nid: sim-dconv-average\ntipo: exemplo\nmodulo: dconv\norigem: \"Simulador interativo, exemplo embutido \\\"average\\\"\"\nstatus: revisado\npublico: sim\ntitulo: \"Média Móvel\"\nsimulador: \"dconv/average\"\nx: \"noisy\"\nh: \"avg3\"\ntags: [simulador, convolucao-discreta]\n---\n\n# Média Móvel\n\nIdeia: suaviza o sinal.\n\n[Abrir no simulador](https://joaosnet.github.io/interactive-signals-and-systems/#dconv)\n"
+  },
+  {
+   "path": "dconv/sim-dconv-delay.md",
+   "id": "sim-dconv-delay",
+   "modulo": "dconv",
+   "texto": "---\nid: sim-dconv-delay\ntipo: exemplo\nmodulo: dconv\norigem: \"Simulador interativo, exemplo embutido \\\"delay\\\"\"\nstatus: revisado\npublico: sim\ntitulo: \"Atraso\"\nsimulador: \"dconv/delay\"\nx: \"ramp4\"\nh: \"delay2\"\ntags: [simulador, convolucao-discreta]\n---\n\n# Atraso\n\nIdeia: x * δ[n−2] = x[n−2].\n\n[Abrir no simulador](https://joaosnet.github.io/interactive-signals-and-systems/#dconv)\n"
+  },
+  {
+   "path": "dconv/sim-dconv-difference.md",
+   "id": "sim-dconv-difference",
+   "modulo": "dconv",
+   "texto": "---\nid: sim-dconv-difference\ntipo: exemplo\nmodulo: dconv\norigem: \"Simulador interativo, exemplo embutido \\\"difference\\\"\"\nstatus: revisado\npublico: sim\ntitulo: \"Primeira Diferença\"\nsimulador: \"dconv/difference\"\nx: \"rect5\"\nh: \"diff\"\ntags: [simulador, convolucao-discreta]\n---\n\n# Primeira Diferença\n\nIdeia: detecta as bordas.\n\n[Abrir no simulador](https://joaosnet.github.io/interactive-signals-and-systems/#dconv)\n"
+  },
+  {
+   "path": "dconv/sim-dconv-echo.md",
+   "id": "sim-dconv-echo",
+   "modulo": "dconv",
+   "texto": "---\nid: sim-dconv-echo\ntipo: exemplo\nmodulo: dconv\norigem: \"Simulador interativo, exemplo embutido \\\"echo\\\"\"\nstatus: revisado\npublico: sim\ntitulo: \"Eco\"\nsimulador: \"dconv/echo\"\nx: \"ramp4\"\nh: \"echo\"\ntags: [simulador, convolucao-discreta]\n---\n\n# Eco\n\nIdeia: cópia atrasada e atenuada.\n\n[Abrir no simulador](https://joaosnet.github.io/interactive-signals-and-systems/#dconv)\n"
+  },
+  {
+   "path": "dconv/sim-dconv-identity.md",
+   "id": "sim-dconv-identity",
+   "modulo": "dconv",
+   "texto": "---\nid: sim-dconv-identity\ntipo: exemplo\nmodulo: dconv\norigem: \"Simulador interativo, exemplo embutido \\\"identity\\\"\"\nstatus: revisado\npublico: sim\ntitulo: \"Impulso (identidade)\"\nsimulador: \"dconv/identity\"\nx: \"ramp4\"\nh: \"delta\"\ntags: [simulador, convolucao-discreta]\n---\n\n# Impulso (identidade)\n\nIdeia: x * δ = x.\n\n[Abrir no simulador](https://joaosnet.github.io/interactive-signals-and-systems/#dconv)\n"
+  },
+  {
+   "path": "dconv/sim-dconv-rect-exp.md",
+   "id": "sim-dconv-rect-exp",
+   "modulo": "dconv",
+   "texto": "---\nid: sim-dconv-rect-exp\ntipo: exemplo\nmodulo: dconv\norigem: \"Simulador interativo, exemplo embutido \\\"rect_exp\\\"\"\nstatus: revisado\npublico: sim\ntitulo: \"Retângulo * Exponencial\"\nsimulador: \"dconv/rect_exp\"\nx: \"rect5\"\nh: \"exp07\"\ntags: [simulador, convolucao-discreta]\n---\n\n# Retângulo * Exponencial\n\nIdeia: carga e descarga.\n\n[Abrir no simulador](https://joaosnet.github.io/interactive-signals-and-systems/#dconv)\n"
+  },
+  {
+   "path": "dconv/sim-dconv-rect-rect.md",
+   "id": "sim-dconv-rect-rect",
+   "modulo": "dconv",
+   "texto": "---\nid: sim-dconv-rect-rect\ntipo: exemplo\nmodulo: dconv\norigem: \"Simulador interativo, exemplo embutido \\\"rect_rect\\\"\"\nstatus: revisado\npublico: sim\ntitulo: \"Retângulo * Retângulo\"\nsimulador: \"dconv/rect_rect\"\nx: \"rect3\"\nh: \"rect3\"\ntags: [simulador, convolucao-discreta]\n---\n\n# Retângulo * Retângulo\n\nIdeia: vira um triângulo.\n\n[Abrir no simulador](https://joaosnet.github.io/interactive-signals-and-systems/#dconv)\n"
+  },
+  {
+   "path": "dft/sim-dft-alternating.md",
+   "id": "sim-dft-alternating",
+   "modulo": "dft",
+   "texto": "---\nid: sim-dft-alternating\ntipo: exemplo\nmodulo: dft\norigem: \"Simulador interativo, exemplo embutido \\\"alternating\\\"\"\nstatus: revisado\npublico: sim\ntitulo: \"Alternado (−1)ⁿ\"\nsimulador: \"dft/alternating\"\ntags: [simulador, dft]\n---\n\n# Alternado (−1)ⁿ\n\nIdeia: a frequência mais alta.\n\n[Abrir no simulador](https://joaosnet.github.io/interactive-signals-and-systems/#dft)\n"
+  },
+  {
+   "path": "dft/sim-dft-cosbin.md",
+   "id": "sim-dft-cosbin",
+   "modulo": "dft",
+   "texto": "---\nid: sim-dft-cosbin\ntipo: exemplo\nmodulo: dft\norigem: \"Simulador interativo, exemplo embutido \\\"cosbin\\\"\"\nstatus: revisado\npublico: sim\ntitulo: \"Cosseno no Bin\"\nsimulador: \"dft/cosbin\"\ntags: [simulador, dft]\n---\n\n# Cosseno no Bin\n\nIdeia: duas linhas limpas.\n\n[Abrir no simulador](https://joaosnet.github.io/interactive-signals-and-systems/#dft)\n"
+  },
+  {
+   "path": "dft/sim-dft-exp.md",
+   "id": "sim-dft-exp",
+   "modulo": "dft",
+   "texto": "---\nid: sim-dft-exp\ntipo: exemplo\nmodulo: dft\norigem: \"Simulador interativo, exemplo embutido \\\"exp\\\"\"\nstatus: revisado\npublico: sim\ntitulo: \"Exponencial\"\nsimulador: \"dft/exp\"\ntags: [simulador, dft]\n---\n\n# Exponencial\n\nIdeia: passa-baixas amostrado.\n\n[Abrir no simulador](https://joaosnet.github.io/interactive-signals-and-systems/#dft)\n"
+  },
+  {
+   "path": "dft/sim-dft-impulse.md",
+   "id": "sim-dft-impulse",
+   "modulo": "dft",
+   "texto": "---\nid: sim-dft-impulse\ntipo: exemplo\nmodulo: dft\norigem: \"Simulador interativo, exemplo embutido \\\"impulse\\\"\"\nstatus: revisado\npublico: sim\ntitulo: \"Impulso\"\nsimulador: \"dft/impulse\"\ntags: [simulador, dft]\n---\n\n# Impulso\n\nIdeia: espectro plano.\n\n[Abrir no simulador](https://joaosnet.github.io/interactive-signals-and-systems/#dft)\n"
+  },
+  {
+   "path": "dft/sim-dft-leak.md",
+   "id": "sim-dft-leak",
+   "modulo": "dft",
+   "texto": "---\nid: sim-dft-leak\ntipo: exemplo\nmodulo: dft\norigem: \"Simulador interativo, exemplo embutido \\\"leak\\\"\"\nstatus: revisado\npublico: sim\ntitulo: \"Cosseno Fora do Bin\"\nsimulador: \"dft/leak\"\ntags: [simulador, dft]\n---\n\n# Cosseno Fora do Bin\n\nIdeia: vazamento espectral.\n\n[Abrir no simulador](https://joaosnet.github.io/interactive-signals-and-systems/#dft)\n"
+  },
+  {
+   "path": "dft/sim-dft-ramp.md",
+   "id": "sim-dft-ramp",
+   "modulo": "dft",
+   "texto": "---\nid: sim-dft-ramp\ntipo: exemplo\nmodulo: dft\norigem: \"Simulador interativo, exemplo embutido \\\"ramp\\\"\"\nstatus: revisado\npublico: sim\ntitulo: \"Rampa\"\nsimulador: \"dft/ramp\"\ntags: [simulador, dft]\n---\n\n# Rampa\n\nIdeia: dente de serra periódico.\n\n[Abrir no simulador](https://joaosnet.github.io/interactive-signals-and-systems/#dft)\n"
+  },
+  {
+   "path": "dft/sim-dft-rect.md",
+   "id": "sim-dft-rect",
+   "modulo": "dft",
+   "texto": "---\nid: sim-dft-rect\ntipo: exemplo\nmodulo: dft\norigem: \"Simulador interativo, exemplo embutido \\\"rect\\\"\"\nstatus: revisado\npublico: sim\ntitulo: \"Pulso Retangular\"\nsimulador: \"dft/rect\"\ntags: [simulador, dft]\n---\n\n# Pulso Retangular\n\nIdeia: amostras do Dirichlet.\n\n[Abrir no simulador](https://joaosnet.github.io/interactive-signals-and-systems/#dft)\n"
+  },
+  {
+   "path": "dft/sim-dft-twotone.md",
+   "id": "sim-dft-twotone",
+   "modulo": "dft",
+   "texto": "---\nid: sim-dft-twotone\ntipo: exemplo\nmodulo: dft\norigem: \"Simulador interativo, exemplo embutido \\\"twotone\\\"\"\nstatus: revisado\npublico: sim\ntitulo: \"Dois Tons\"\nsimulador: \"dft/twotone\"\ntags: [simulador, dft]\n---\n\n# Dois Tons\n\nIdeia: cada tom, um par de linhas.\n\n[Abrir no simulador](https://joaosnet.github.io/interactive-signals-and-systems/#dft)\n"
+  },
+  {
+   "path": "dtft/sim-dtft-bilateral.md",
+   "id": "sim-dtft-bilateral",
+   "modulo": "dtft",
+   "texto": "---\nid: sim-dtft-bilateral\ntipo: exemplo\nmodulo: dtft\norigem: \"Simulador interativo, exemplo embutido \\\"bilateral\\\"\"\nstatus: revisado\npublico: sim\ntitulo: \"Exponencial Bilateral\"\nsimulador: \"dtft/bilateral\"\ntags: [simulador, dtft]\n---\n\n# Exponencial Bilateral\n\n[Abrir no simulador](https://joaosnet.github.io/interactive-signals-and-systems/#dtft)\n"
+  },
+  {
+   "path": "dtft/sim-dtft-cos.md",
+   "id": "sim-dtft-cos",
+   "modulo": "dtft",
+   "texto": "---\nid: sim-dtft-cos\ntipo: exemplo\nmodulo: dtft\norigem: \"Simulador interativo, exemplo embutido \\\"cos\\\"\"\nstatus: revisado\npublico: sim\ntitulo: \"Cosseno\"\nsimulador: \"dtft/cos\"\ntags: [simulador, dtft]\n---\n\n# Cosseno\n\n[Abrir no simulador](https://joaosnet.github.io/interactive-signals-and-systems/#dtft)\n"
+  },
+  {
+   "path": "dtft/sim-dtft-delta.md",
+   "id": "sim-dtft-delta",
+   "modulo": "dtft",
+   "texto": "---\nid: sim-dtft-delta\ntipo: exemplo\nmodulo: dtft\norigem: \"Simulador interativo, exemplo embutido \\\"delta\\\"\"\nstatus: revisado\npublico: sim\ntitulo: \"Impulso Unitário\"\nsimulador: \"dtft/delta\"\ntags: [simulador, dtft]\n---\n\n# Impulso Unitário\n\n[Abrir no simulador](https://joaosnet.github.io/interactive-signals-and-systems/#dtft)\n"
+  },
+  {
+   "path": "dtft/sim-dtft-diff.md",
+   "id": "sim-dtft-diff",
+   "modulo": "dtft",
+   "texto": "---\nid: sim-dtft-diff\ntipo: exemplo\nmodulo: dtft\norigem: \"Simulador interativo, exemplo embutido \\\"diff\\\"\"\nstatus: revisado\npublico: sim\ntitulo: \"Primeira Diferença\"\nsimulador: \"dtft/diff\"\ntags: [simulador, dtft]\n---\n\n# Primeira Diferença\n\n[Abrir no simulador](https://joaosnet.github.io/interactive-signals-and-systems/#dtft)\n"
+  },
+  {
+   "path": "dtft/sim-dtft-exp.md",
+   "id": "sim-dtft-exp",
+   "modulo": "dtft",
+   "texto": "---\nid: sim-dtft-exp\ntipo: exemplo\nmodulo: dtft\norigem: \"Simulador interativo, exemplo embutido \\\"exp\\\"\"\nstatus: revisado\npublico: sim\ntitulo: \"Exponencial Causal\"\nsimulador: \"dtft/exp\"\ntags: [simulador, dtft]\n---\n\n# Exponencial Causal\n\n[Abrir no simulador](https://joaosnet.github.io/interactive-signals-and-systems/#dtft)\n"
+  },
+  {
+   "path": "dtft/sim-dtft-movavg.md",
+   "id": "sim-dtft-movavg",
+   "modulo": "dtft",
+   "texto": "---\nid: sim-dtft-movavg\ntipo: exemplo\nmodulo: dtft\norigem: \"Simulador interativo, exemplo embutido \\\"movavg\\\"\"\nstatus: revisado\npublico: sim\ntitulo: \"Média Móvel\"\nsimulador: \"dtft/movavg\"\ntags: [simulador, dtft]\n---\n\n# Média Móvel\n\n[Abrir no simulador](https://joaosnet.github.io/interactive-signals-and-systems/#dtft)\n"
+  },
+  {
+   "path": "dtft/sim-dtft-rect.md",
+   "id": "sim-dtft-rect",
+   "modulo": "dtft",
+   "texto": "---\nid: sim-dtft-rect\ntipo: exemplo\nmodulo: dtft\norigem: \"Simulador interativo, exemplo embutido \\\"rect\\\"\"\nstatus: revisado\npublico: sim\ntitulo: \"Pulso Retangular\"\nsimulador: \"dtft/rect\"\ntags: [simulador, dtft]\n---\n\n# Pulso Retangular\n\n[Abrir no simulador](https://joaosnet.github.io/interactive-signals-and-systems/#dtft)\n"
+  },
+  {
+   "path": "dtft/sim-dtft-sinc.md",
+   "id": "sim-dtft-sinc",
+   "modulo": "dtft",
+   "texto": "---\nid: sim-dtft-sinc\ntipo: exemplo\nmodulo: dtft\norigem: \"Simulador interativo, exemplo embutido \\\"sinc\\\"\"\nstatus: revisado\npublico: sim\ntitulo: \"Passa-Baixas Ideal\"\nsimulador: \"dtft/sinc\"\ntags: [simulador, dtft]\n---\n\n# Passa-Baixas Ideal\n\n[Abrir no simulador](https://joaosnet.github.io/interactive-signals-and-systems/#dtft)\n"
+  },
+  {
+   "path": "fourier/fs-tpl-serie-fourier.md",
+   "id": "fs-tpl-serie-fourier",
+   "modulo": "fourier",
+   "texto": "---\nid: fs-tpl-serie-fourier\ntipo: template\nmodulo: fourier\norigem: \"Caderno de Templates Formais - MA2.md, Template 5\"\nstatus: a-revisar\npublico: sim\ntags:\n  - MA2\n  - serie-de-fourier\n  - parseval\n  - template\n---\n\n# Template 5 — Séries de Fourier (trigonométrica e exponencial)\n\n> [!note] Template de resolução\n> Estrutura extraída do [[Caderno de Templates Formais - MA2]] (Template 5) e da [[Folha A4 - MA2]]. É um roteiro de escrita, não uma questão: não tem `resposta`. Status `a-revisar` porque foi montado a partir das correções do professor, não copiado de um gabarito dele.\n\n## Roteiro\n\n**Passo 1 — Parâmetros.** Período $T_0$ e $\\omega_0=2\\pi/T_0$.\n\n**Passo 2 — Filtro de simetrias (justificar por escrito).**\n- Par ($x(-t)=x(t)$): $b_n=0$; $a_0=\\frac{2}{T_0}\\int_0^{T_0/2}x\\,dt$; $a_n=\\frac{4}{T_0}\\int_0^{T_0/2}x\\cos(n\\omega_0t)\\,dt$.\n- Ímpar ($x(-t)=-x(t)$): $a_0=a_n=0$; $b_n=\\frac{4}{T_0}\\int_0^{T_0/2}x\\sin(n\\omega_0t)\\,dt$.\n- Meia-onda ($x(t\\pm T_0/2)=-x(t)$): só harmônicos ímpares.\n\n**Passo 3 — Coeficientes.** Calcular $a_0$, $a_n$, $b_n$ (ou direto $D_n=\\frac1{T_0}\\int_{T_0}x(t)e^{-jn\\omega_0t}dt$).\n\n**Passo 4 — Forma compacta e exponencial.** $C_0=a_0$, $C_n=\\sqrt{a_n^2+b_n^2}$, $\\theta_n=-\\arctan(b_n/a_n)$ (atenção ao quadrante: se $a_n<0$, somar $\\pi$). $D_0=a_0$, $D_n=\\tfrac12(a_n-jb_n)$, $|D_n|=C_n/2$.\n\n**Passo 5 — Parseval.**\n$$P=\\frac1{T_0}\\int_{T_0}|x|^2dt=a_0^2+\\tfrac12\\sum(a_n^2+b_n^2)=\\sum_{n=-\\infty}^{\\infty}|D_n|^2$$\n\n**Conclusão.** Escrever a série pedida (trigonométrica, compacta ou exponencial) com os coeficientes em forma fechada e, se pedido, os espectros e a potência.\n"
+  },
+  {
+   "path": "fourier/sim-fourier-full-wave.md",
+   "id": "sim-fourier-full-wave",
+   "modulo": "fourier",
+   "texto": "---\nid: sim-fourier-full-wave\ntipo: exemplo\nmodulo: fourier\norigem: \"Simulador interativo, exemplo embutido \\\"full_wave\\\"\"\nstatus: revisado\npublico: sim\ntitulo: \"Retificada Onda Completa\"\nsimulador: \"fourier/full_wave\"\nx: \"abs(sin(pi*t)) * (u(t) - u(t-1.0))\"\nT0: 1\nN: 6\ntags: [simulador, serie-de-fourier]\n---\n\n# Retificada Onda Completa\n\n|sin(πt)| com período reduzido à metade, T₀ = 1\n\n[Abrir no simulador](https://joaosnet.github.io/interactive-signals-and-systems/#fourier)\n"
+  },
+  {
+   "path": "fourier/sim-fourier-half-wave.md",
+   "id": "sim-fourier-half-wave",
+   "modulo": "fourier",
+   "texto": "---\nid: sim-fourier-half-wave\ntipo: exemplo\nmodulo: fourier\norigem: \"Simulador interativo, exemplo embutido \\\"half_wave\\\"\"\nstatus: revisado\npublico: sim\ntitulo: \"Retificada Meia Onda\"\nsimulador: \"fourier/half_wave\"\nx: \"sin(pi*t) * (u(t) - u(t-1.0))\"\nT0: 2\nN: 8\ntags: [simulador, serie-de-fourier]\n---\n\n# Retificada Meia Onda\n\nSenoide truncada no semiciclo positivo\n\n[Abrir no simulador](https://joaosnet.github.io/interactive-signals-and-systems/#fourier)\n"
+  },
+  {
+   "path": "fourier/sim-fourier-pulse-train.md",
+   "id": "sim-fourier-pulse-train",
+   "modulo": "fourier",
+   "texto": "---\nid: sim-fourier-pulse-train\ntipo: exemplo\nmodulo: fourier\norigem: \"Simulador interativo, exemplo embutido \\\"pulse_train\\\"\"\nstatus: revisado\npublico: sim\ntitulo: \"Trem de Pulsos (Duty 25%)\"\nsimulador: \"fourier/pulse_train\"\nx: \"u(t-0.75) - u(t-1.25)\"\nT0: 2\nN: 11\ntags: [simulador, serie-de-fourier]\n---\n\n# Trem de Pulsos (Duty 25%)\n\nPulso retangular simétrico de largura T₀/4\n\n[Abrir no simulador](https://joaosnet.github.io/interactive-signals-and-systems/#fourier)\n"
+  },
+  {
+   "path": "fourier/sim-fourier-sawtooth.md",
+   "id": "sim-fourier-sawtooth",
+   "modulo": "fourier",
+   "texto": "---\nid: sim-fourier-sawtooth\ntipo: exemplo\nmodulo: fourier\norigem: \"Simulador interativo, exemplo embutido \\\"sawtooth\\\"\"\nstatus: revisado\npublico: sim\ntitulo: \"Dente de Serra\"\nsimulador: \"fourier/sawtooth\"\nx: \"(2*t/2.0 - 1) * (u(t) - u(t-2.0))\"\nT0: 2\nN: 9\ntags: [simulador, serie-de-fourier]\n---\n\n# Dente de Serra\n\nRampa periódica linear por partes\n\n[Abrir no simulador](https://joaosnet.github.io/interactive-signals-and-systems/#fourier)\n"
+  },
+  {
+   "path": "fourier/sim-fourier-sinc-train.md",
+   "id": "sim-fourier-sinc-train",
+   "modulo": "fourier",
+   "texto": "---\nid: sim-fourier-sinc-train\ntipo: exemplo\nmodulo: fourier\norigem: \"Simulador interativo, exemplo embutido \\\"sinc_train\\\"\"\nstatus: revisado\npublico: sim\ntitulo: \"Trem de Pulsos Sinc\"\nsimulador: \"fourier/sinc_train\"\nx: \"sinc(2*pi*(t - 1)) * (u(t) - u(t-2))\"\nT0: 2\nN: 11\ntags: [simulador, serie-de-fourier]\n---\n\n# Trem de Pulsos Sinc\n\nPulsos limitados em banda periódicos\n\n[Abrir no simulador](https://joaosnet.github.io/interactive-signals-and-systems/#fourier)\n"
+  },
+  {
+   "path": "fourier/sim-fourier-square.md",
+   "id": "sim-fourier-square",
+   "modulo": "fourier",
+   "texto": "---\nid: sim-fourier-square\ntipo: exemplo\nmodulo: fourier\norigem: \"Simulador interativo, exemplo embutido \\\"square\\\"\"\nstatus: revisado\npublico: sim\ntitulo: \"Onda Quadrada\"\nsimulador: \"fourier/square\"\nx: \"(u(t) - u(t-1.5)) - (u(t-1.5) - u(t-3))\"\nT0: 3\nN: 7\ntags: [simulador, serie-de-fourier]\n---\n\n# Onda Quadrada\n\nSimetria Ímpar e Meia-Onda, harmônicas 1/n\n\n[Abrir no simulador](https://joaosnet.github.io/interactive-signals-and-systems/#fourier)\n"
+  },
+  {
+   "path": "fourier/sim-fourier-triangular.md",
+   "id": "sim-fourier-triangular",
+   "modulo": "fourier",
+   "texto": "---\nid: sim-fourier-triangular\ntipo: exemplo\nmodulo: fourier\norigem: \"Simulador interativo, exemplo embutido \\\"triangular\\\"\"\nstatus: revisado\npublico: sim\ntitulo: \"Onda Triangular\"\nsimulador: \"fourier/triangular\"\nx: \"(2*tri((t - 1.5) / 1.5) - 1) * (u(t) - u(t-3))\"\nT0: 3\nN: 5\ntags: [simulador, serie-de-fourier]\n---\n\n# Onda Triangular\n\nSimetria Par e Meia-Onda, decaimento 1/n²\n\n[Abrir no simulador](https://joaosnet.github.io/interactive-signals-and-systems/#fourier)\n"
+  },
+  {
+   "path": "laplace/sim-laplace-anticausal.md",
+   "id": "sim-laplace-anticausal",
+   "modulo": "laplace",
+   "texto": "---\nid: sim-laplace-anticausal\ntipo: exemplo\nmodulo: laplace\norigem: \"Simulador interativo, exemplo embutido \\\"anticausal\\\"\"\nstatus: revisado\npublico: sim\ntitulo: \"Exponencial Anticausal\"\nsimulador: \"laplace/anticausal\"\ntags: [simulador, laplace]\n---\n\n# Exponencial Anticausal\n\n[Abrir no simulador](https://joaosnet.github.io/interactive-signals-and-systems/#laplace)\n"
+  },
+  {
+   "path": "laplace/sim-laplace-bilateral.md",
+   "id": "sim-laplace-bilateral",
+   "modulo": "laplace",
+   "texto": "---\nid: sim-laplace-bilateral\ntipo: exemplo\nmodulo: laplace\norigem: \"Simulador interativo, exemplo embutido \\\"bilateral\\\"\"\nstatus: revisado\npublico: sim\ntitulo: \"Exponencial Bilateral\"\nsimulador: \"laplace/bilateral\"\ntags: [simulador, laplace]\n---\n\n# Exponencial Bilateral\n\n[Abrir no simulador](https://joaosnet.github.io/interactive-signals-and-systems/#laplace)\n"
+  },
+  {
+   "path": "laplace/sim-laplace-cos.md",
+   "id": "sim-laplace-cos",
+   "modulo": "laplace",
+   "texto": "---\nid: sim-laplace-cos\ntipo: exemplo\nmodulo: laplace\norigem: \"Simulador interativo, exemplo embutido \\\"cos\\\"\"\nstatus: revisado\npublico: sim\ntitulo: \"Cosseno Causal\"\nsimulador: \"laplace/cos\"\ntags: [simulador, laplace]\n---\n\n# Cosseno Causal\n\n[Abrir no simulador](https://joaosnet.github.io/interactive-signals-and-systems/#laplace)\n"
+  },
+  {
+   "path": "laplace/sim-laplace-dampedcos.md",
+   "id": "sim-laplace-dampedcos",
+   "modulo": "laplace",
+   "texto": "---\nid: sim-laplace-dampedcos\ntipo: exemplo\nmodulo: laplace\norigem: \"Simulador interativo, exemplo embutido \\\"dampedcos\\\"\"\nstatus: revisado\npublico: sim\ntitulo: \"Cosseno Amortecido\"\nsimulador: \"laplace/dampedcos\"\ntags: [simulador, laplace]\n---\n\n# Cosseno Amortecido\n\n[Abrir no simulador](https://joaosnet.github.io/interactive-signals-and-systems/#laplace)\n"
+  },
+  {
+   "path": "laplace/sim-laplace-dampedsin.md",
+   "id": "sim-laplace-dampedsin",
+   "modulo": "laplace",
+   "texto": "---\nid: sim-laplace-dampedsin\ntipo: exemplo\nmodulo: laplace\norigem: \"Simulador interativo, exemplo embutido \\\"dampedsin\\\"\"\nstatus: revisado\npublico: sim\ntitulo: \"Seno Amortecido\"\nsimulador: \"laplace/dampedsin\"\ntags: [simulador, laplace]\n---\n\n# Seno Amortecido\n\n[Abrir no simulador](https://joaosnet.github.io/interactive-signals-and-systems/#laplace)\n"
+  },
+  {
+   "path": "laplace/sim-laplace-exp.md",
+   "id": "sim-laplace-exp",
+   "modulo": "laplace",
+   "texto": "---\nid: sim-laplace-exp\ntipo: exemplo\nmodulo: laplace\norigem: \"Simulador interativo, exemplo embutido \\\"exp\\\"\"\nstatus: revisado\npublico: sim\ntitulo: \"Exponencial Causal\"\nsimulador: \"laplace/exp\"\ntags: [simulador, laplace]\n---\n\n# Exponencial Causal\n\n[Abrir no simulador](https://joaosnet.github.io/interactive-signals-and-systems/#laplace)\n"
+  },
+  {
+   "path": "laplace/sim-laplace-ramp.md",
+   "id": "sim-laplace-ramp",
+   "modulo": "laplace",
+   "texto": "---\nid: sim-laplace-ramp\ntipo: exemplo\nmodulo: laplace\norigem: \"Simulador interativo, exemplo embutido \\\"ramp\\\"\"\nstatus: revisado\npublico: sim\ntitulo: \"Rampa\"\nsimulador: \"laplace/ramp\"\ntags: [simulador, laplace]\n---\n\n# Rampa\n\n[Abrir no simulador](https://joaosnet.github.io/interactive-signals-and-systems/#laplace)\n"
+  },
+  {
+   "path": "laplace/sim-laplace-sin.md",
+   "id": "sim-laplace-sin",
+   "modulo": "laplace",
+   "texto": "---\nid: sim-laplace-sin\ntipo: exemplo\nmodulo: laplace\norigem: \"Simulador interativo, exemplo embutido \\\"sin\\\"\"\nstatus: revisado\npublico: sim\ntitulo: \"Seno Causal\"\nsimulador: \"laplace/sin\"\ntags: [simulador, laplace]\n---\n\n# Seno Causal\n\n[Abrir no simulador](https://joaosnet.github.io/interactive-signals-and-systems/#laplace)\n"
+  },
+  {
+   "path": "laplace/sim-laplace-step.md",
+   "id": "sim-laplace-step",
+   "modulo": "laplace",
+   "texto": "---\nid: sim-laplace-step\ntipo: exemplo\nmodulo: laplace\norigem: \"Simulador interativo, exemplo embutido \\\"step\\\"\"\nstatus: revisado\npublico: sim\ntitulo: \"Degrau Unitário\"\nsimulador: \"laplace/step\"\ntags: [simulador, laplace]\n---\n\n# Degrau Unitário\n\n[Abrir no simulador](https://joaosnet.github.io/interactive-signals-and-systems/#laplace)\n"
+  },
+  {
+   "path": "sistemas/sis-tpl-invariancia.md",
+   "id": "sis-tpl-invariancia",
+   "modulo": "sistemas",
+   "texto": "---\nid: sis-tpl-invariancia\ntipo: template\nmodulo: sistemas\norigem: \"Caderno de Templates Formais - MA2.md, Template 2\"\nstatus: a-revisar\npublico: sim\ntags:\n  - MA2\n  - invariancia\n  - slit\n  - template\n---\n\n# Template 2 — Teste formal de invariância no tempo\n\n> [!note] Template de resolução\n> Estrutura extraída do [[Caderno de Templates Formais - MA2]] (Template 2) e da [[Folha A4 - MA2]]. É um roteiro de escrita, não uma questão: não tem `resposta`. Status `a-revisar` porque foi montado a partir das correções do professor, não copiado de um gabarito dele.\n\n## Roteiro\n\n**Passo 1 — Definição.** \"Um sistema é invariante no tempo se um deslocamento $x(t-t_0)$ na entrada produz o deslocamento idêntico $y(t-t_0)$ na saída, para todo $t_0\\in\\mathbb{R}$.\"\n\n**Passo 2 — Caminho 1 (saída deslocada).** $y(t-t_0)=\\left.y(t)\\right|_{t\\leftarrow t-t_0}$ — trocar **todo** $t$ por $t-t_0$, inclusive coeficientes fora de $x$.\n\n**Passo 3 — Caminho 2 (entrada deslocada).** $y_d(t)=\\mathcal{T}\\{x(t-t_0)\\}$ — trocar só dentro de $x(\\cdot)$; os coeficientes em $t$ do operador ficam.\n\n**Passo 4 — Confronto.** $y(t-t_0)\\equiv y_d(t)$ para todo $t$ e $t_0$ ⇒ invariante; caso contrário, indicar o termo divergente (ex.: $t\\,x(t-t_0)\\ne(t-t_0)\\,x(t-t_0)$).\n\n**Conclusão.** \"O sistema é **INVARIANTE** (ou **VARIANTE**) no tempo.\" **SLIT** = linear + invariante.\n"
+  },
+  {
+   "path": "sistemas/sis-tpl-linearidade.md",
+   "id": "sis-tpl-linearidade",
+   "modulo": "sistemas",
+   "texto": "---\nid: sis-tpl-linearidade\ntipo: template\nmodulo: sistemas\norigem: \"Caderno de Templates Formais - MA2.md, Template 1\"\nstatus: a-revisar\npublico: sim\ntags:\n  - MA2\n  - linearidade\n  - slit\n  - template\n---\n\n# Template 1 — Teste formal de linearidade\n\n> [!note] Template de resolução\n> Estrutura extraída do [[Caderno de Templates Formais - MA2]] (Template 1) e da [[Folha A4 - MA2]]. É um roteiro de escrita, não uma questão: não tem `resposta`. Status `a-revisar` porque foi montado a partir das correções do professor, não copiado de um gabarito dele.\n\n## Roteiro\n\n**Passo 1 — Definição (escrever por extenso).** \"Um sistema $\\mathcal{T}$ é linear se, e somente se, satisfaz o Princípio da Superposição: **homogeneidade** e **aditividade** para quaisquer entradas $x_1(t), x_2(t)$ e constante $a \\in \\mathbb{C}$.\"\n\n**Passo 2 — Homogeneidade.** Seja $x_a(t)=a\\,x(t)$. Calcular $y_a(t)=\\mathcal{T}\\{a\\,x(t)\\}$ aplicando a regra do sistema e comparar com $a\\,y(t)=a\\,\\mathcal{T}\\{x(t)\\}$. Se diferirem, dar contraexemplo numérico simples ($a=-1$ ou $a=2$).\n\n**Passo 3 — Aditividade.** Sejam $y_1=\\mathcal{T}\\{x_1\\}$, $y_2=\\mathcal{T}\\{x_2\\}$. Calcular $y_3(t)=\\mathcal{T}\\{x_1(t)+x_2(t)\\}$ e verificar $y_3(t)\\stackrel{?}{=}y_1(t)+y_2(t)$.\n\n**Passo 4 — Atalhos válidos.** $\\mathcal{T}\\{0\\}\\ne0$ já refuta; $\\mathcal{T}\\{0\\}=0$ sozinho **não** prova. Contraexemplos típicos: $x^2$, $|x|$, $+c$.\n\n**Conclusão.** \"Como o sistema satisfaz simultaneamente homogeneidade e aditividade para quaisquer entradas, o sistema é **LINEAR**.\" — ou — \"Como $y_3(t)\\ne y_1(t)+y_2(t)$ (ou $y_a(t)\\ne a\\,y(t)$), o sistema é **NÃO LINEAR**.\"\n"
+  },
+  {
+   "path": "sistemas/sis-tpl-memoria-causal-bibo.md",
+   "id": "sis-tpl-memoria-causal-bibo",
+   "modulo": "sistemas",
+   "texto": "---\nid: sis-tpl-memoria-causal-bibo\ntipo: template\nmodulo: sistemas\norigem: \"Caderno de Templates Formais - MA2.md, Template 3\"\nstatus: a-revisar\npublico: sim\ntags:\n  - MA2\n  - memoria\n  - causalidade\n  - bibo\n  - template\n---\n\n# Template 3 — Memória, causalidade e estabilidade BIBO\n\n> [!note] Template de resolução\n> Estrutura extraída do [[Caderno de Templates Formais - MA2]] (Template 3) e da [[Folha A4 - MA2]]. É um roteiro de escrita, não uma questão: não tem `resposta`. Status `a-revisar` porque foi montado a partir das correções do professor, não copiado de um gabarito dele.\n\n## Roteiro\n\n**Passo 1 — Memória.** \"Um sistema é sem memória (estático) se $y(t)$ depende exclusivamente de $x(t)$ no mesmo instante. Se depende de valores passados ou futuros, tem **MEMÓRIA**.\"\n\n**Passo 2 — Causalidade.** \"Um sistema é causal se $y(t_0)$ depende apenas de $x(t)$ com $t\\le t_0$.\" Para refutar, mostrar um instante concreto que consulta o futuro (ex.: $x(2t)$ em $t=1$ consulta $x(2)$).\n\n**Passo 3 — Estabilidade BIBO (SLIT).** Critério integral:\n$$\\int_{-\\infty}^{\\infty}|h(t)|\\,dt<\\infty \\iff \\text{BIBO estável}.$$\n\n**Passo 4 — Tabela de referência.**\n\n| Regra ($t\\in\\mathbb R$) | Lin | IVT | S/Mem | Caus |\n| :--- | :---: | :---: | :---: | :---: |\n| $x(t-d),\\ d>0$ | Sim | Sim | Não | Sim |\n| $t\\,x(t)$ | Sim | Não | Sim | Sim |\n| $x^2(t)$ | Não | Sim | Sim | Sim |\n| $x(2t)$ | Sim | Não | Não | Não |\n| $x(t)+c,\\ c\\ne0$ | Não | Sim | Sim | Sim |\n\n**Conclusão.** Uma frase por propriedade, sempre com a justificativa ao lado.\n"
+  },
+  {
+   "path": "z/sim-z-anticausal.md",
+   "id": "sim-z-anticausal",
+   "modulo": "z",
+   "texto": "---\nid: sim-z-anticausal\ntipo: exemplo\nmodulo: z\norigem: \"Simulador interativo, exemplo embutido \\\"anticausal\\\"\"\nstatus: revisado\npublico: sim\ntitulo: \"Exponencial Anticausal\"\nsimulador: \"z/anticausal\"\ntags: [simulador, transformada-z]\n---\n\n# Exponencial Anticausal\n\n[Abrir no simulador](https://joaosnet.github.io/interactive-signals-and-systems/#z)\n"
+  },
+  {
+   "path": "z/sim-z-bilateral.md",
+   "id": "sim-z-bilateral",
+   "modulo": "z",
+   "texto": "---\nid: sim-z-bilateral\ntipo: exemplo\nmodulo: z\norigem: \"Simulador interativo, exemplo embutido \\\"bilateral\\\"\"\nstatus: revisado\npublico: sim\ntitulo: \"Exponencial Bilateral\"\nsimulador: \"z/bilateral\"\ntags: [simulador, transformada-z]\n---\n\n# Exponencial Bilateral\n\n[Abrir no simulador](https://joaosnet.github.io/interactive-signals-and-systems/#z)\n"
+  },
+  {
+   "path": "z/sim-z-cos.md",
+   "id": "sim-z-cos",
+   "modulo": "z",
+   "texto": "---\nid: sim-z-cos\ntipo: exemplo\nmodulo: z\norigem: \"Simulador interativo, exemplo embutido \\\"cos\\\"\"\nstatus: revisado\npublico: sim\ntitulo: \"Cosseno Causal\"\nsimulador: \"z/cos\"\ntags: [simulador, transformada-z]\n---\n\n# Cosseno Causal\n\n[Abrir no simulador](https://joaosnet.github.io/interactive-signals-and-systems/#z)\n"
+  },
+  {
+   "path": "z/sim-z-dampedcos.md",
+   "id": "sim-z-dampedcos",
+   "modulo": "z",
+   "texto": "---\nid: sim-z-dampedcos\ntipo: exemplo\nmodulo: z\norigem: \"Simulador interativo, exemplo embutido \\\"dampedcos\\\"\"\nstatus: revisado\npublico: sim\ntitulo: \"Cosseno Amortecido\"\nsimulador: \"z/dampedcos\"\ntags: [simulador, transformada-z]\n---\n\n# Cosseno Amortecido\n\n[Abrir no simulador](https://joaosnet.github.io/interactive-signals-and-systems/#z)\n"
+  },
+  {
+   "path": "z/sim-z-dampedsin.md",
+   "id": "sim-z-dampedsin",
+   "modulo": "z",
+   "texto": "---\nid: sim-z-dampedsin\ntipo: exemplo\nmodulo: z\norigem: \"Simulador interativo, exemplo embutido \\\"dampedsin\\\"\"\nstatus: revisado\npublico: sim\ntitulo: \"Seno Amortecido\"\nsimulador: \"z/dampedsin\"\ntags: [simulador, transformada-z]\n---\n\n# Seno Amortecido\n\n[Abrir no simulador](https://joaosnet.github.io/interactive-signals-and-systems/#z)\n"
+  },
+  {
+   "path": "z/sim-z-delta.md",
+   "id": "sim-z-delta",
+   "modulo": "z",
+   "texto": "---\nid: sim-z-delta\ntipo: exemplo\nmodulo: z\norigem: \"Simulador interativo, exemplo embutido \\\"delta\\\"\"\nstatus: revisado\npublico: sim\ntitulo: \"Impulso Unitário\"\nsimulador: \"z/delta\"\ntags: [simulador, transformada-z]\n---\n\n# Impulso Unitário\n\n[Abrir no simulador](https://joaosnet.github.io/interactive-signals-and-systems/#z)\n"
+  },
+  {
+   "path": "z/sim-z-exp.md",
+   "id": "sim-z-exp",
+   "modulo": "z",
+   "texto": "---\nid: sim-z-exp\ntipo: exemplo\nmodulo: z\norigem: \"Simulador interativo, exemplo embutido \\\"exp\\\"\"\nstatus: revisado\npublico: sim\ntitulo: \"Exponencial Causal\"\nsimulador: \"z/exp\"\ntags: [simulador, transformada-z]\n---\n\n# Exponencial Causal\n\n[Abrir no simulador](https://joaosnet.github.io/interactive-signals-and-systems/#z)\n"
+  },
+  {
+   "path": "z/sim-z-ramp.md",
+   "id": "sim-z-ramp",
+   "modulo": "z",
+   "texto": "---\nid: sim-z-ramp\ntipo: exemplo\nmodulo: z\norigem: \"Simulador interativo, exemplo embutido \\\"ramp\\\"\"\nstatus: revisado\npublico: sim\ntitulo: \"Rampa\"\nsimulador: \"z/ramp\"\ntags: [simulador, transformada-z]\n---\n\n# Rampa\n\n[Abrir no simulador](https://joaosnet.github.io/interactive-signals-and-systems/#z)\n"
+  },
+  {
+   "path": "z/sim-z-sin.md",
+   "id": "sim-z-sin",
+   "modulo": "z",
+   "texto": "---\nid: sim-z-sin\ntipo: exemplo\nmodulo: z\norigem: \"Simulador interativo, exemplo embutido \\\"sin\\\"\"\nstatus: revisado\npublico: sim\ntitulo: \"Seno Causal\"\nsimulador: \"z/sin\"\ntags: [simulador, transformada-z]\n---\n\n# Seno Causal\n\n[Abrir no simulador](https://joaosnet.github.io/interactive-signals-and-systems/#z)\n"
+  },
+  {
+   "path": "z/sim-z-step.md",
+   "id": "sim-z-step",
+   "modulo": "z",
+   "texto": "---\nid: sim-z-step\ntipo: exemplo\nmodulo: z\norigem: \"Simulador interativo, exemplo embutido \\\"step\\\"\"\nstatus: revisado\npublico: sim\ntitulo: \"Degrau Unitário\"\nsimulador: \"z/step\"\ntags: [simulador, transformada-z]\n---\n\n# Degrau Unitário\n\n[Abrir no simulador](https://joaosnet.github.io/interactive-signals-and-systems/#z)\n"
+  }
+ ]
+}
